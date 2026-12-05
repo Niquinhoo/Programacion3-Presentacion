@@ -28,7 +28,7 @@ export default function NeuralNet({ progress, index }) {
     const w = weightAt(progress.current, index);
     const g = group.current;
     g.visible = w > 0.01;
-    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, 0.3 + w * 0.7, 6, dt));
+    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, (0.3 + w * 0.7) * 0.85, 6, dt));
     g.rotation.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.25;
     // Una onda recorre las capas de izquierda a derecha: así "se ve" la propagación hacia adelante.
     const wave = (state.clock.elapsedTime * 1.6) % (LAYERS.length + 1);
@@ -40,7 +40,7 @@ export default function NeuralNet({ progress, index }) {
   });
 
   return (
-    <group ref={group} position={[2.6, -0.1, 0]}>
+    <group ref={group} position={[2.6, 0.75, 0]}>
       <lineSegments geometry={edges}>
         <lineBasicMaterial color="#9AA8C2" transparent opacity={0.35} />
       </lineSegments>
