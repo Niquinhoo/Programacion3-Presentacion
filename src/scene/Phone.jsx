@@ -1,6 +1,6 @@
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { RoundedBox, Text } from '@react-three/drei';
+import { RoundedBox, Text, useVideoTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { PHONE_POSES, poseAt, weightAt } from './poses.js';
 
@@ -156,6 +156,12 @@ function Lens({ x, y }) {
   );
 }
 
+// Grabación real de la PWA (scripts/record-app.mjs) en loop, muda.
+function VideoMaterial() {
+  const video = useVideoTexture('/clips/app-demo.mp4');
+  return <meshBasicMaterial map={video} toneMapped={false} />;
+}
+
 function IPhone({ screen }) {
   const geo = useMemo(
     () => ({
@@ -180,7 +186,10 @@ function IPhone({ screen }) {
         <meshStandardMaterial color="#050608" metalness={0.2} roughness={0.08} />
       </mesh>
       <mesh geometry={geo.screen} position={[0, 0, D / 2 + 0.002]}>
-        <meshBasicMaterial map={screen} toneMapped={false} />
+        {/* Mientras carga el video se ve la pantalla dibujada */}
+        <Suspense fallback={<meshBasicMaterial map={screen} toneMapped={false} />}>
+          <VideoMaterial />
+        </Suspense>
       </mesh>
       <mesh geometry={geo.island} position={[0, SCREEN_H / 2 - 0.085, D / 2 + 0.003]}>
         <meshBasicMaterial color="#000" />

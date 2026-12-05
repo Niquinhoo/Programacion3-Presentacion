@@ -31,6 +31,18 @@ barra espaciadora.
 | 5 | Escanear un comprobante, paso a paso | Lugar para clips de HyperFrames |
 | 6 | Cierre | Giro completo |
 
+## Pantalla del teléfono
+
+La pantalla muestra una grabación real de la PWA (`public/clips/app-demo.mp4`,
+390 × 844, 21 s). Para regenerarla, levantar la app en modo localStorage desde
+`Programacion3/pwa` y correr el script de Playwright:
+
+```sh
+VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_FIREBASE_APP_ID= npx vite --port 5190
+node scripts/record-app.mjs   # deja public/clips/app-demo.webm
+ffmpeg -i public/clips/app-demo.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -an -movflags +faststart public/clips/app-demo.mp4
+```
+
 ## Estructura
 
 ```
