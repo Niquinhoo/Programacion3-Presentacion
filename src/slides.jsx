@@ -62,8 +62,15 @@ export const SLIDES = [
     side: 'left',
     kicker: 'Paso a paso',
     title: 'Escanear un comprobante',
-    steps: ['Cámara guiada', 'Optimizar a WebP', 'OCR local', 'IA si duda', 'Cloudinary + Firestore'],
-    body: <p className="note">Acá entra el clip de HyperFrames con la transición de cada paso.</p>,
+    // Cada paso tiene su clip en public/clips/escaner-0N.mp4 (hyperframes/compositions/paso-N.html).
+    steps: [
+      { label: 'Cámara guiada', text: 'Mide luz, reflejo, nitidez y movimiento cada 200 ms; con todo bien 0,9 s, dispara sola.' },
+      { label: 'Optimizar a WebP', text: 'canvas.toBlob a WebP con calidad 0,6, sin librerías: 64 KB → 21 KB.' },
+      { label: 'OCR local', text: 'Tesseract.js (LSTM) lee el ticket en el teléfono, gratis y sin internet: confianza 90.' },
+      { label: 'IA si duda', text: 'Con confianza menor a 80 o sin total, el Worker consulta una IA de visión. Siempre confirma la persona.' },
+      { label: 'Cloudinary + Firestore', text: 'La foto va a un CDN (Cloudinary) y los datos, con la URL de la foto, a Firestore en tiempo real.' },
+    ],
+    body: <p className="note">→ avanza el paso · el teléfono muestra la app real</p>,
   },
   {
     id: 'cierre',

@@ -5,7 +5,7 @@ import NeuralNet from './NeuralNet.jsx';
 
 // Un solo canvas fijo detrás de todas las diapositivas: los objetos 3D viajan entre ellas.
 // eventSource en #root: el canvas no recibe clics (pointer-events: none) pero igual sabe dónde está el puntero.
-export default function Stage({ progress }) {
+export default function Stage({ progress, step, flow }) {
   return (
     <Canvas
       className="stage"
@@ -24,7 +24,7 @@ export default function Stage({ progress }) {
         <Lightformer intensity={1.5} position={[5, -1, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
         <Lightformer intensity={0.8} position={[0, 0, -6]} scale={[10, 10, 1]} color="#BFD0FF" />
       </Environment>
-      <Phone progress={progress} />
+      <Phone progress={progress} step={step} flow={flow} />
       <NeuralNet progress={progress} index={3} />
     </Canvas>
   );

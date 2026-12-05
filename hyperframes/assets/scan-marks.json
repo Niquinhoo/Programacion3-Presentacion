@@ -1,0 +1,29 @@
+{
+  "camara": {
+    "scan": 2.92,
+    "camera": 2.99,
+    "framed": 5.34,
+    "shutter": 6.17,
+    "reading": 6.37,
+    "log": "Ticket leído {engine: ocr, confidence: 89, status: ok}",
+    "read": 7.18,
+    "weight": "64 KB → 21 KB",
+    "status": "Ticket leído. Revisá y guardá.",
+    "name": "Almacén La Esquina",
+    "amount": "34450",
+    "save": 10.39,
+    "saved": 11.76,
+    "end": 14.27
+  },
+  "galeria": {
+    "pick": 2.6,
+    "reading": 2.71,
+    "ai": 4.17,
+    "log": "Ticket leído {engine: ocr, confidence: 67, status: review}",
+    "read": 4.21,
+    "status": "La IA no respondió; esta es la lectura del teléfono. Leímos el ticket, pero la foto no es buena (acercá el ticket hasta que llene el recuadro.): revisá los campos marcados.",
+    "name": "Almacén La Esquina",
+    "amount": "34450",
+    "end": 8.22
+  }
+}

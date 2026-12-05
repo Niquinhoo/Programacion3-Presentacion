@@ -1,0 +1,218 @@
+{
+  "size": {
+    "width": 778,
+    "height": 1480
+  },
+  "confidence": 90,
+  "lines": [
+    {
+      "text": "ALMACÉN LA ESQUINA",
+      "confidence": 96,
+      "bbox": {
+        "x0": 157,
+        "y0": 233,
+        "x1": 624,
+        "y1": 281
+      }
+    },
+    {
+      "text": "Av. Siempreviva 742 - CABA",
+      "confidence": 91,
+      "bbox": {
+        "x0": 160,
+        "y0": 301,
+        "x1": 622,
+        "y1": 331
+      }
+    },
+    {
+      "text": "Fecha 65/12/2026",
+      "confidence": 90,
+      "bbox": {
+        "x0": 69,
+        "y0": 441,
+        "x1": 351,
+        "y1": 469
+      }
+    },
+    {
+      "text": "Ticket N? 0004-00012873",
+      "confidence": 87,
+      "bbox": {
+        "x0": 67,
+        "y0": 490,
+        "x1": 475,
+        "y1": 515
+      }
+    },
+    {
+      "text": "LECHE ENTERA 1L x2         2.380,00",
+      "confidence": 89,
+      "bbox": {
+        "x0": 68,
+        "y0": 583,
+        "x1": 712,
+        "y1": 613
+      }
+    },
+    {
+      "text": "PAN LACTAL                2.150,00",
+      "confidence": 89,
+      "bbox": {
+        "x0": 67,
+        "y0": 632,
+        "x1": 712,
+        "y1": 662
+      }
+    },
+    {
+      "text": "YERBA MATE 1KG             4.990,00",
+      "confidence": 90,
+      "bbox": {
+        "x0": 66,
+        "y0": 680,
+        "x1": 712,
+        "y1": 710
+      }
+    },
+    {
+      "text": "QUESO CREMOSO               5.430,00",
+      "confidence": 93,
+      "bbox": {
+        "x0": 65,
+        "y0": 729,
+        "x1": 712,
+        "y1": 759
+      }
+    },
+    {
+      "text": "MANZANAS 1KG              2.100,00",
+      "confidence": 93,
+      "bbox": {
+        "x0": 65,
+        "y0": 777,
+        "x1": 711,
+        "y1": 807
+      }
+    },
+    {
+      "text": "GALLETITAS                1.400,00",
+      "confidence": 95,
+      "bbox": {
+        "x0": 61,
+        "y0": 822,
+        "x1": 711,
+        "y1": 860
+      }
+    },
+    {
+      "text": "ARROZ 1KG                 1.650,00",
+      "confidence": 91,
+      "bbox": {
+        "x0": 65,
+        "y0": 874,
+        "x1": 711,
+        "y1": 904
+      }
+    },
+    {
+      "text": "FIDEOS 500G               1.120,08",
+      "confidence": 86,
+      "bbox": {
+        "x0": 66,
+        "y0": 923,
+        "x1": 711,
+        "y1": 953
+      }
+    },
+    {
+      "text": "ACEITE 9GGML               3.480,08",
+      "confidence": 69,
+      "bbox": {
+        "x0": 64,
+        "y0": 971,
+        "x1": 711,
+        "y1": 1001
+      }
+    },
+    {
+      "text": "HUEVOS x12                3.900,00",
+      "confidence": 93,
+      "bbox": {
+        "x0": 64,
+        "y0": 1020,
+        "x1": 710,
+        "y1": 1050
+      }
+    },
+    {
+      "text": "DETERGENTE                                         2.250,00",
+      "confidence": 86,
+      "bbox": {
+        "x0": 64,
+        "y0": 1064,
+        "x1": 710,
+        "y1": 1102
+      }
+    },
+    {
+      "text": "PAPEL HIGIENICO x4          3.600,00",
+      "confidence": 92,
+      "bbox": {
+        "x0": 64,
+        "y0": 1117,
+        "x1": 710,
+        "y1": 1147
+      }
+    },
+    {
+      "text": "TOTAL                                    $ 34.450,00",
+      "confidence": 96,
+      "bbox": {
+        "x0": 64,
+        "y0": 1191,
+        "x1": 709,
+        "y1": 1222
+      }
+    },
+    {
+      "text": "Efectivo                    40.000,00",
+      "confidence": 86,
+      "bbox": {
+        "x0": 65,
+        "y0": 1266,
+        "x1": 709,
+        "y1": 1298
+      }
+    },
+    {
+      "text": "Vuelto                       5.550,00",
+      "confidence": 95,
+      "bbox": {
+        "x0": 62,
+        "y0": 1314,
+        "x1": 709,
+        "y1": 1345
+      }
+    },
+    {
+      "text": "¡GRACIAS POR SU COMPRA!",
+      "confidence": 96,
+      "bbox": {
+        "x0": 186,
+        "y0": 1396,
+        "x1": 584,
+        "y1": 1425
+      }
+    }
+  ],
+  "parsed": {
+    "status": "ok",
+    "reasons": [],
+    "title": "Almacén La Esquina",
+    "amount": 34450,
+    "amountText": "34450",
+    "category": "Alimentos",
+    "date": null
+  }
+}

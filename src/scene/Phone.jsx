@@ -1,6 +1,6 @@
-import { Suspense, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { RoundedBox, Text, useVideoTexture } from '@react-three/drei';
+import { RoundedBox, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { PHONE_POSES, poseAt, weightAt } from './poses.js';
 
@@ -156,13 +156,34 @@ function Lens({ x, y }) {
   );
 }
 
-// Grabación real de la PWA (scripts/record-app.mjs) en loop, muda.
-function VideoMaterial() {
-  const video = useVideoTexture('/clips/app-demo.mp4');
-  return <meshBasicMaterial map={video} toneMapped={false} />;
+// Lo que pasa por la pantalla: la recorrida real de la PWA (scripts/record-app.mjs) y un clip por paso del
+// escáner (HyperFrames, hyperframes/compositions/paso-N.html). Se precargan todos para cambiar sin cortes.
+const CLIPS = ['app-demo', 'escaner-01', 'escaner-02', 'escaner-03', 'escaner-04', 'escaner-05'];
+
+function useClips() {
+  const clips = useMemo(
+    () =>
+      CLIPS.map((name) => {
+        const video = Object.assign(document.createElement('video'), { src: `/clips/${name}.mp4`, muted: true, loop: true, playsInline: true, preload: 'auto' });
+        const texture = new THREE.VideoTexture(video);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return { video, texture };
+      }),
+    [],
+  );
+  useEffect(
+    () => () =>
+      clips.forEach(({ video, texture }) => {
+        video.pause();
+        video.removeAttribute('src');
+        texture.dispose();
+      }),
+    [clips],
+  );
+  return clips;
 }
 
-function IPhone({ screen }) {
+function IPhone({ screenMaterial, screen }) {
   const geo = useMemo(
     () => ({
       body: slab(W, H, CORNER, D, EDGE),
@@ -186,10 +207,8 @@ function IPhone({ screen }) {
         <meshStandardMaterial color="#050608" metalness={0.2} roughness={0.08} />
       </mesh>
       <mesh geometry={geo.screen} position={[0, 0, D / 2 + 0.002]}>
-        {/* Mientras carga el video se ve la pantalla dibujada */}
-        <Suspense fallback={<meshBasicMaterial map={screen} toneMapped={false} />}>
-          <VideoMaterial />
-        </Suspense>
+        {/* Hasta que el video tiene imagen se ve la pantalla dibujada */}
+        <meshBasicMaterial ref={screenMaterial} map={screen} toneMapped={false} />
       </mesh>
       <mesh geometry={geo.island} position={[0, SCREEN_H / 2 - 0.085, D / 2 + 0.003]}>
         <meshBasicMaterial color="#000" />
@@ -248,10 +267,13 @@ const LAYERS = [
   { label: 'DOM del navegador  |  vistas nativas', color: '#B9CCFF' },
 ];
 
-export default function Phone({ progress }) {
+export default function Phone({ progress, step, flow }) {
   const group = useRef();
   const layers = useRef([]);
   const screen = useScreenTexture();
+  const screenMaterial = useRef();
+  const clips = useClips();
+  const playing = useRef(-1);
 
   useFrame((state, dt) => {
     const t = progress.current;
@@ -269,6 +291,21 @@ export default function Phone({ progress }) {
     g.rotation.z = damp(g.rotation.z, p.rz);
     g.scale.setScalar(damp(g.scale.x, p.s));
 
+    // En la diapositiva de pasos, el clip del paso actual (vuelve a empezar al cambiar); en el resto, la recorrida.
+    const want = Math.abs(t - flow) < 0.5 ? 1 + step.current : 0;
+    if (want !== playing.current) {
+      clips[playing.current]?.video.pause();
+      clips[want].video.currentTime = 0;
+      clips[want].video.play().catch(() => {});
+      playing.current = want;
+    }
+    const m = screenMaterial.current;
+    const map = clips[want].video.readyState >= 2 ? clips[want].texture : screen;
+    if (m.map !== map) {
+      m.map = map;
+      m.needsUpdate = true;
+    }
+
     const explode = weightAt(t, 2);
     layers.current.forEach((m, i) => {
       if (!m) return;
@@ -281,7 +318,7 @@ export default function Phone({ progress }) {
   // Arranca de espaldas y abajo: al cargar, gira y sube hasta la pose de la portada.
   return (
     <group ref={group} position={[2.7, -1.5, 0]} rotation={[0, -Math.PI, 0]}>
-      <IPhone screen={screen} />
+      <IPhone screen={screen} screenMaterial={screenMaterial} />
       {LAYERS.map((l, i) => (
         <group key={l.label} ref={(el) => (layers.current[i] = el)}>
           <mesh>

@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Paso 3 · OCR local. Imagen binarizada y renglones reales: scripts/scan/ocr-assets.mjs (prepareForOcr + Tesseract de la app). -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=780, height=1688" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="../shared.css" />
+<style>
+  .sheet { position: absolute; left: 40px; top: 178px; width: 700px; height: 1332px; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px #000a; }
+  .sheet img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--blue); box-shadow: 0 0 24px 6px #0057ffaa; opacity: 0; }
+  .box { position: absolute; border: 4px solid var(--blue); border-radius: 8px; background: #0057ff1f; opacity: 0; }
+  .box i { display: none; }
+  .box.low i, .box.total i { display: block; }
+  .box i { position: absolute; right: -4px; top: -30px; font: 700 20px/1 "Segoe UI", sans-serif; font-style: normal; color: #fff; background: var(--blue); border-radius: 6px; padding: 4px 7px; }
+  .box.low { border-color: var(--warn); background: #e8a3171f; }
+  .box.low i { background: var(--warn); }
+  .box.total { border-width: 6px; border-color: var(--ok); background: #12a1502a; }
+  .box.total i { background: var(--ok); }
+  .step-a { bottom: 40px; }
+  .gauge { bottom: 40px; }
+  .meter { height: 26px; border-radius: 13px; background: #e6e9ef; position: relative; margin: 20px 0 14px; }
+  .meter span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 13px; background: var(--ok); }
+  .meter b { position: absolute; left: 80%; top: -12px; bottom: -12px; width: 4px; background: var(--ink); }
+  .score { font-size: 96px; font-weight: 800; color: var(--ok); letter-spacing: -0.04em; }
+  .score small { font-size: 40px; color: var(--muted); }
+  .caption { bottom: 40px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="paso3" data-start="0" data-duration="9.5" data-width="780" data-height="1688">
+  <div id="lectura" class="clip stage" data-start="0" data-duration="6.6">
+    <div class="sheet" id="sheet">
+      <img src="../assets/captured.png" alt="" />
+      <img id="bw" src="../assets/binarized.png" alt="" />
+      <span class="box" style="left:135px;top:205px;width:432px;height:53px"><i>96</i></span>
+      <span class="box" style="left:138px;top:266px;width:428px;height:37px"><i>91</i></span>
+      <span class="box" style="left:56px;top:392px;width:266px;height:35px"><i>90</i></span>
+      <span class="box" style="left:54px;top:436px;width:379px;height:32px"><i>87</i></span>
+      <span class="box" style="left:55px;top:520px;width:591px;height:37px"><i>89</i></span>
+      <span class="box" style="left:54px;top:564px;width:592px;height:37px"><i>89</i></span>
+      <span class="box" style="left:53px;top:607px;width:593px;height:37px"><i>90</i></span>
+      <span class="box" style="left:52px;top:651px;width:594px;height:37px"><i>93</i></span>
+      <span class="box" style="left:52px;top:694px;width:593px;height:37px"><i>93</i></span>
+      <span class="box" style="left:49px;top:735px;width:597px;height:44px"><i>95</i></span>
+      <span class="box" style="left:52px;top:781px;width:593px;height:37px"><i>91</i></span>
+      <span class="box" style="left:53px;top:825px;width:592px;height:37px"><i>86</i></span>
+      <span class="box low" style="left:52px;top:869px;width:594px;height:37px"><i>69</i></span>
+      <span class="box" style="left:52px;top:913px;width:593px;height:37px"><i>93</i></span>
+      <span class="box" style="left:52px;top:952px;width:593px;height:44px"><i>86</i></span>
+      <span class="box" style="left:52px;top:1000px;width:593px;height:37px"><i>92</i></span>
+      <span class="box total" style="left:52px;top:1067px;width:592px;height:38px"><i>96</i></span>
+      <span class="box" style="left:52px;top:1134px;width:591px;height:39px"><i>86</i></span>
+      <span class="box" style="left:50px;top:1177px;width:594px;height:38px"><i>95</i></span>
+      <span class="box" style="left:161px;top:1251px;width:370px;height:36px"><i>96</i></span>
+      <span class="scan" id="scan"></span>
+    </div>
+    <div class="card step-a" id="prep"><h3>Primero, blanco y negro</h3><p>Gris + umbral adaptativo (Bradley): borra sombras y luz despareja.</p></div>
+    <div class="card gauge" id="gauge">
+      <div class="score"><span id="score">0</span><small> / 100 de confianza</small></div>
+      <div class="meter"><span id="meter"></span><b></b></div>
+      <p><b>≥ 80</b> y con TOTAL: la lectura es confiable, no hace falta la IA.</p>
+    </div>
+  </div>
+
+  <!-- Formulario completado con lo que leyó Tesseract (lectura terminada a los 7,18 s de las marcas) -->
+  <video id="toma" class="clip fill" src="../assets/scan-camara.webm" data-start="6.6" data-duration="2.9" data-media-start="7.2" muted playsinline></video>
+  <div id="pie" class="clip" data-start="6.9" data-duration="2.6">
+    <div class="card caption" id="caption"><h3>Tesseract.js en el teléfono</h3><p>Red <b>LSTM</b>, gratis y sin internet: comercio, total y categoría ya cargados.</p></div>
+  </div>
+
+  <span id="chip" class="chip" data-start="0.9" data-duration="8.6">3 · OCR local</span>
+
+  <div class="clip curtain" id="curtain" data-start="0" data-duration="1.3">
+    <div class="num">3</div><div class="ttl">OCR local</div><div class="sub">El teléfono lee el ticket solo</div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  const boxes = document.querySelectorAll('.box');
+  const times = [2.85, 2.96, 3.2, 3.28, 3.45, 3.54, 3.62, 3.71, 3.79, 3.88, 3.96, 4.05, 4.13, 4.22, 4.3, 4.39, 4.52, 4.65, 4.74, 4.88]; // cuando la línea de escaneo pasa por cada renglón
+  tl.from('#curtain .num, #curtain .ttl, #curtain .sub', { y: 60, opacity: 0, stagger: 0.08, duration: 0.45, ease: 'power3.out' }, 0)
+    .to('#curtain', { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 0.8)
+    .from('#chip', { x: -40, opacity: 0, duration: 0.4 }, 0.95)
+    .from('#bw', { opacity: 0, duration: 0.8 }, 1.3)
+    .from('#prep', { y: 40, opacity: 0, duration: 0.4 }, 1.3)
+    .to('#prep', { y: 40, opacity: 0, duration: 0.3 }, 2.3)
+    .to('#scan', { opacity: 1, duration: 0.1 }, 2.4)
+    .fromTo('#scan', { y: 0 }, { y: 1332, duration: 2.6, ease: 'none' }, 2.4)
+    .to('#scan', { opacity: 0, duration: 0.2 }, 5.0);
+  boxes.forEach((b, i) => tl.to(b, { opacity: 1, duration: 0.2 }, times[i]));
+  tl.from('#gauge', { y: 60, opacity: 0, duration: 0.4, ease: 'power2.out' }, 5.1)
+    .to('#score', { textContent: 90, snap: { textContent: 1 }, duration: 0.9, ease: 'power2.out' }, 5.3)
+    .to('#meter', { width: '90%', duration: 0.9, ease: 'power2.out' }, 5.3)
+    .from('#caption', { y: 40, opacity: 0, duration: 0.4 }, 6.9);
+  window.__timelines['paso3'] = tl;
+</script>
+</body>
+</html>

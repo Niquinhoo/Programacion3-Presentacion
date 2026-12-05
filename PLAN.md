@@ -15,7 +15,7 @@ transforman entre una diapositiva y la siguiente.
 | React vs React Native: capas que se separan detrás del teléfono | Hecho (básico) |
 | Red neuronal 3D con onda de activación capa por capa | Hecho (básico) |
 | Entrada de texto con anime.js (stagger) y pasos en loop | Hecho |
-| Clips de HyperFrames | Pendiente (lugar reservado en «Paso a paso») |
+| Clips de HyperFrames | Hecho: 5 pasos del escáner sobre tomas reales, con stepper |
 
 Ejecutar: `npm install`, `npm run dev`; validar con `npm test` y `npm run build`.
 

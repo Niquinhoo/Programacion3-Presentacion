@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- Paso 5 · Cloudinary + Firestore. Toma real del guardado (assets/scan-camara.webm, Guardar a los 10,39 s de las marcas).
+     La grabación corre en modo local: el esquema muestra lo que hace la app en producción (useSaveExpense, ExpensesContext). -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=780, height=1688" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="../shared.css" />
+<style>
+  .lane { left: 36px; right: 36px; }
+  .lane-a { top: 130px; }
+  .lane-b { top: 560px; }
+  .why { top: 1290px; background: var(--ink); color: #fff; }
+  .why p { color: #c9d3e6; }
+  .from { display: inline-block; font-size: 26px; font-weight: 700; color: var(--blue); background: #e8efff; border-radius: 12px; padding: 6px 14px; margin-bottom: 14px; }
+  .doc { font-size: 25px; line-height: 1.5; color: var(--ink); background: #f1f3f7; border-radius: 16px; padding: 18px 20px; margin: 14px 0; white-space: pre; }
+  .doc .k { color: var(--blue); }
+  .saved { bottom: 60px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="paso5" data-start="0" data-duration="9.4" data-width="780" data-height="1688">
+  <!-- Guardar → «Gasto guardado» → el gasto aparece primero en la lista -->
+  <video id="toma" class="clip fill" src="../assets/scan-camara.webm" data-start="0.6" data-duration="3.6" data-media-start="9.0" muted playsinline></video>
+  <div id="guardado" class="clip" data-start="2.4" data-duration="1.8">
+    <div class="card saved" id="saved"><h3>Un toque en Guardar</h3><p>y el gasto ya está en la lista</p></div>
+  </div>
+
+  <div id="fondo" class="clip" data-start="4.2" data-duration="5.2">
+    <img class="fill" src="../assets/still-camara-lista.png" alt="" />
+  </div>
+  <div id="oscuro" class="clip dim" data-start="4.2" data-duration="5.2"></div>
+
+  <div id="destinos" class="clip" data-start="4.3" data-duration="5.1">
+    <div class="card lane lane-a" id="lane-a">
+      <span class="from">La foto WebP · 21 KB</span>
+      <h3>→ Cloudinary</h3>
+      <p>Preset sin firma: la PWA nunca tiene el secreto. La sirve un CDN y devuelve una URL.</p>
+    </div>
+    <div class="card lane lane-b" id="lane-b">
+      <span class="from">Los datos del gasto</span>
+      <h3>→ Firestore</h3>
+      <div class="doc mono">expenses/{id}
+{ <span class="k">title</span>: "Almacén La Esquina",
+  <span class="k">amount</span>: 34450,
+  <span class="k">category</span>: "Alimentos",
+  <span class="k">receiptUrl</span>: "https://res.cloudinary…",
+  <span class="k">createdAt</span>: serverTimestamp() }</div>
+      <p>En tiempo real en todos los dispositivos; sin conexión queda en cola.</p>
+    </div>
+    <div class="card why" id="why"><h3>¿Por qué dos servicios?</h3><p>Firestore guarda datos chicos (hasta 1 MiB por documento); las fotos van a un CDN. En esta demo, modo local: no se subió nada.</p></div>
+  </div>
+
+  <span id="chip" class="chip" data-start="0.9" data-duration="3.3">5 · Cloudinary + Firestore</span>
+
+  <div class="clip curtain" id="curtain" data-start="0" data-duration="1.3">
+    <div class="num">5</div><div class="ttl">Cloudinary + Firestore</div><div class="sub">La foto y los datos, cada uno a su lugar</div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.from('#curtain .num, #curtain .ttl, #curtain .sub', { y: 60, opacity: 0, stagger: 0.08, duration: 0.45, ease: 'power3.out' }, 0)
+    .to('#curtain', { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 0.8)
+    .from('#chip', { x: -40, opacity: 0, duration: 0.4 }, 0.95)
+    .from("#saved", { y: 40, opacity: 0, duration: 0.4 }, 2.4)
+    .to('#oscuro', { opacity: 0.6, duration: 0.4 }, 4.2)
+    .from('#lane-a', { x: -60, opacity: 0, duration: 0.45, ease: 'power2.out' }, 4.3)
+    .from('#lane-b', { x: 60, opacity: 0, duration: 0.45, ease: 'power2.out' }, 4.9)
+    .from('#lane-b .doc', { opacity: 0, duration: 0.4 }, 5.3)
+    .from('#why', { y: 40, opacity: 0, duration: 0.45 }, 6.4);
+  window.__timelines['paso5'] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Paso 4 · IA si duda. Toma real: assets/scan-galeria.webm (ticket gastado desde la galería; Tesseract 67 < 80).
+     En la grabación no hay sesión de Firebase: la IA no responde y la app sigue con la lectura del teléfono. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=780, height=1688" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="../shared.css" />
+<style>
+  .gauge { top: 150px; }
+  .score { font-size: 96px; font-weight: 800; color: var(--warn); letter-spacing: -0.04em; }
+  .score small { font-size: 40px; color: var(--muted); }
+  .meter { height: 26px; border-radius: 13px; background: #e6e9ef; position: relative; margin: 20px 0 14px; }
+  .meter span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 13px; background: var(--warn); }
+  .meter b { position: absolute; left: 80%; top: -12px; bottom: -12px; width: 4px; background: var(--ink); }
+  .flow { position: absolute; left: 60px; right: 60px; top: 620px; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 70px; }
+  .node { width: 100%; background: #fff; border-radius: 30px; padding: 26px 30px; text-align: center; box-shadow: 0 24px 60px #0007; }
+  .node h4 { font-size: 38px; }
+  .node p { font-size: 26px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .node.ai { background: var(--blue); color: #fff; }
+  .node.ai p { color: #dbe6ff; }
+  .wire { position: absolute; left: 50%; width: 6px; margin-left: -3px; background: #ffffff55; z-index: 29; }
+  .w1 { top: 738px; height: 76px; }
+  .w2 { top: 948px; height: 74px; }
+  .pulse { position: absolute; left: 50%; top: 723px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #fff; box-shadow: 0 0 30px 8px #fff; z-index: 31; opacity: 0; }
+  .honest { top: 1350px; background: var(--ink); color: #fff; }
+  .honest p { color: #c9d3e6; }
+  .flags { bottom: 40px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="paso4" data-start="0" data-duration="9.6" data-width="780" data-height="1688">
+  <!-- Foto gastada desde la galería mientras Tesseract la lee -->
+  <video id="toma-a" class="clip fill" src="../assets/scan-galeria.webm" data-start="0.6" data-duration="1.55" data-media-start="2.4" muted playsinline></video>
+  <div id="pausa" class="clip" data-start="2.15" data-duration="3.45">
+    <img class="fill" src="../assets/still-galeria-leyendo.png" alt="" />
+  </div>
+  <div id="oscuro" class="clip dim" data-start="2.15" data-duration="3.45"></div>
+
+  <div id="duda" class="clip" data-start="2.2" data-duration="3.4">
+    <div class="card gauge" id="gauge">
+      <div class="score"><span id="score">0</span><small> / 100 de confianza</small></div>
+      <div class="meter"><span id="meter"></span><b></b></div>
+      <p><b>Menos de 80</b>: la lectura es dudosa → se consulta a la IA.</p>
+    </div>
+  </div>
+
+  <div id="camino" class="clip" data-start="3.2" data-duration="2.4">
+    <span class="wire w1"></span><span class="wire w2"></span><span class="pulse" id="pulse"></span>
+    <div class="flow">
+      <div class="node" id="n1"><h4>La foto (JPEG)</h4><p>con un token anónimo de Firebase</p></div>
+      <div class="node" id="n2"><h4>Worker · /api/receipts/read</h4><p>10 lecturas por minuto · tope US$ 0,50 por mes</p></div>
+      <div class="node ai" id="n3"><h4>IA de visión</h4><p>devuelve comercio, total y categoría</p></div>
+    </div>
+    <div class="card honest" id="honest"><h3>En esta demo no hay sesión</h3><p>La IA no responde y la app sigue con la lectura del teléfono.</p></div>
+  </div>
+
+  <!-- Resultado real: lectura del teléfono con los campos marcados «Revisar» -->
+  <video id="toma-b" class="clip fill" src="../assets/scan-galeria.webm" data-start="5.6" data-duration="4" data-media-start="4.07" muted playsinline></video>
+  <div id="revisar" class="clip" data-start="6.1" data-duration="3.5">
+    <div class="card flags" id="flags"><h3>Nunca se guarda a ciegas</h3><p>Los campos dudosos quedan marcados <b>REVISAR</b> y la persona confirma.</p></div>
+  </div>
+
+  <span id="chip" class="chip" data-start="0.9" data-duration="8.7">4 · IA si duda</span>
+
+  <div class="clip curtain" id="curtain" data-start="0" data-duration="1.3">
+    <div class="num">4</div><div class="ttl">IA si duda</div><div class="sub">Solo cuando el teléfono no está seguro</div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.from('#curtain .num, #curtain .ttl, #curtain .sub', { y: 60, opacity: 0, stagger: 0.08, duration: 0.45, ease: 'power3.out' }, 0)
+    .to('#curtain', { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 0.8)
+    .from('#chip', { x: -40, opacity: 0, duration: 0.4 }, 0.95)
+    .to('#oscuro', { opacity: 0.55, duration: 0.4 }, 2.15)
+    .from('#gauge', { y: -40, opacity: 0, duration: 0.4, ease: 'power2.out' }, 2.2)
+    .to('#score', { textContent: 67, snap: { textContent: 1 }, duration: 0.8, ease: 'power2.out' }, 2.35)
+    .to('#meter', { width: '67%', duration: 0.8, ease: 'power2.out' }, 2.35)
+    .from('#n1, #n2, #n3', { y: 40, opacity: 0, stagger: 0.15, duration: 0.35, ease: 'power2.out' }, 3.2)
+    .from('.wire', { scaleY: 0, transformOrigin: 'top', stagger: 0.15, duration: 0.3 }, 3.35)
+    .to('#pulse', { opacity: 1, duration: 0.1 }, 3.7)
+    .to('#pulse', { y: 284, duration: 0.9, ease: 'power1.inOut' }, 3.7)
+    .to('#pulse', { opacity: 0, duration: 0.15 }, 4.6)
+    .from('#honest', { y: 40, opacity: 0, duration: 0.4 }, 4.7)
+    .from('#flags', { y: 40, opacity: 0, duration: 0.4 }, 6.1);
+  window.__timelines['paso4'] = tl;
+</script>
+</body>
+</html>

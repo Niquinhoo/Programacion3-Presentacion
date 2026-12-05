@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- Paso 2 · Optimizar a WebP. Pesos reales de la toma: 64 KB (JPEG de la cámara) → 21 KB (WebP), ver scan-marks.json. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=780, height=1688" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="../shared.css" />
+<style>
+  .photo-small { width: 420px; border-radius: 18px; box-shadow: 0 30px 80px #000a; position: absolute; top: 150px; left: 180px; }
+  .weights { bottom: 70px; }
+  .kb { display: flex; align-items: baseline; gap: 16px; }
+  .kb .big { font-size: 120px; font-weight: 800; letter-spacing: -0.04em; color: var(--blue); }
+  .kb .unit { font-size: 48px; font-weight: 700; }
+  .kb .cut { margin-left: auto; font-size: 46px; font-weight: 800; color: var(--ok); }
+  .bar { height: 22px; border-radius: 11px; background: #e6e9ef; overflow: hidden; margin: 18px 0 22px; }
+  .bar span { display: block; height: 100%; width: 100%; background: var(--blue); border-radius: 11px; }
+  .code { font-size: 26px; color: var(--ink); background: #f1f3f7; border-radius: 16px; padding: 16px 18px; line-height: 1.45; }
+  .tag { position: absolute; top: 120px; right: 36px; z-index: 31; background: var(--ink); color: #fff; font-weight: 700; font-size: 28px; border-radius: 16px; padding: 10px 18px; }
+  .ring { position: absolute; z-index: 30; left: 224px; top: 540px; width: 230px; height: 70px; border: 6px solid var(--blue); border-radius: 40px; box-shadow: 0 0 0 9999px #0b122055; }
+  .note { top: 680px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="paso2" data-start="0" data-duration="7" data-width="780" data-height="1688">
+  <div id="antes" class="clip stage" data-start="0" data-duration="4">
+    <img class="photo-small" id="photo" src="../assets/captured.png" alt="" />
+    <span class="tag" id="tag-jpeg">JPEG · 389 × 740</span>
+    <span class="tag" id="tag-webp" style="background:#0057ff">WebP · 389 × 740</span>
+    <div class="card weights" id="weights">
+      <div class="kb"><span class="big" id="kb">64</span><span class="unit">KB</span><span class="cut" id="cut">−67 %</span></div>
+      <div class="bar"><span id="bar"></span></div>
+      <div class="code mono">canvas.toBlob(resolve,<br />&nbsp;&nbsp;'image/webp', 0.6)</div>
+    </div>
+  </div>
+
+  <!-- La tarjeta del comprobante muestra el peso antes y después (desde 7,3 s de la toma) -->
+  <video id="toma" class="clip fill" src="../assets/scan-camara.webm" data-start="4" data-duration="3" data-media-start="7.6" muted playsinline></video>
+  <div id="marca" class="clip" data-start="4.4" data-duration="2.6">
+    <span class="ring" id="ring"></span>
+    <div class="card note" id="note"><h3>Lo muestra la app</h3><p>Sin librerías: <b>&lt;canvas&gt;</b> del navegador. Pesa un tercio y se sube más rápido.</p></div>
+  </div>
+
+  <span id="chip" class="chip clip-chip" data-start="0.9" data-duration="6.1">2 · Optimizar a WebP</span>
+
+  <div class="clip curtain" id="curtain" data-start="0" data-duration="1.3">
+    <div class="num">2</div><div class="ttl">Optimizar a WebP</div><div class="sub">La misma foto, un tercio del peso</div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.from('#curtain .num, #curtain .ttl, #curtain .sub', { y: 60, opacity: 0, stagger: 0.08, duration: 0.45, ease: 'power3.out' }, 0)
+    .to('#curtain', { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 0.8)
+    .from('#chip', { x: -40, opacity: 0, duration: 0.4 }, 0.95)
+    .from('#weights', { y: 60, opacity: 0, duration: 0.45, ease: 'power2.out' }, 1.1)
+    .from('#cut', { opacity: 0, scale: 0.6, duration: 0.3 }, 2.9)
+    // Tween de textContent: se recalcula en cada seek, sin callbacks (el render salta a cualquier instante).
+    .to('#kb', { textContent: 21, snap: { textContent: 1 }, duration: 1.4, ease: 'power2.inOut' }, 1.5)
+    .to('#bar', { width: '33%', duration: 1.4, ease: 'power2.inOut' }, 1.5)
+    .to('#photo', { scale: 0.92, duration: 1.4, ease: 'power2.inOut' }, 1.5)
+    .to('#tag-jpeg', { opacity: 0, duration: 0.2 }, 2.2)
+    .from('#tag-webp', { opacity: 0, duration: 0.3 }, 2.2)
+    .from('#ring', { scale: 1.4, opacity: 0, duration: 0.4, ease: 'back.out(1.6)' }, 4.4)
+    .from('#note', { y: 40, opacity: 0, duration: 0.4 }, 4.7);
+  window.__timelines['paso2'] = tl;
+</script>
+</body>
+</html>

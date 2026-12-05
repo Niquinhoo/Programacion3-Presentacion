@@ -2,11 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import Stage from './scene/Stage.jsx';
 import Slide from './Slide.jsx';
 import { SLIDES } from './slides.jsx';
+import { stepKey } from './stepper.js';
+
+const FLOW = SLIDES.findIndex((s) => s.steps); // diapositiva con pasos: las teclas recorren los pasos primero
 
 export default function App() {
   const track = useRef();
   const progress = useRef(0); // diapositiva actual como número continuo; la escena lo lee en cada frame
   const [current, setCurrent] = useState(0);
+  const step = useRef(0); // paso actual de FLOW; el teléfono lo lee en cada frame
+  const [stepView, setStepView] = useState(0);
+  const showStep = (i) => {
+    step.current = i;
+    setStepView(i);
+  };
 
   useEffect(() => {
     const el = track.current;
@@ -24,10 +33,17 @@ export default function App() {
     let target = 0;
     const go = (dir) => {
       if (Math.abs(progress.current - target) > 1) target = Math.round(progress.current);
+      // Quieto sobre la diapositiva de pasos (aunque se haya llegado con la rueda): primero cambia el paso.
+      if (Math.abs(progress.current - FLOW) < 0.05) {
+        target = FLOW;
+        const next = stepKey(step.current, dir, SLIDES[FLOW].steps.length);
+        if (!next.move) return showStep(next.step);
+      }
       target = Math.min(Math.max(target + dir, 0), SLIDES.length - 1);
       el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
     };
     const onKey = (e) => {
+      if (e.key === ' ' && e.target.closest?.('button')) return; // la barra sobre un paso ya hace clic
       if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
       else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
       else return;
@@ -45,10 +61,10 @@ export default function App() {
 
   return (
     <>
-      <Stage progress={progress} />
+      <Stage progress={progress} step={step} flow={FLOW} />
       <main ref={track} className="track">
         {SLIDES.map((s, i) => (
-          <Slide key={s.id} slide={s} index={i} />
+          <Slide key={s.id} slide={s} index={i} step={stepView} onStep={showStep} />
         ))}
       </main>
       <footer className="hud">

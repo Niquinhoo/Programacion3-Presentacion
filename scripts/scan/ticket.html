@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Ticket de prueba (comercio ficticio) para la cámara simulada. ?faded=1 lo deja gastado, como un térmico viejo. -->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; background: transparent; }
+  .ticket {
+    width: 440px; box-sizing: border-box; padding: 34px 30px 46px;
+    background: linear-gradient(170deg, #ECE9E1, #DEDAD0); color: #1A1A1A;
+    font: 600 19px/1.5 "Consolas", "Courier New", monospace;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 95% 99%, 90% 100%, 85% 99%, 80% 100%, 75% 99%, 70% 100%, 65% 99%, 60% 100%, 55% 99%, 50% 100%, 45% 99%, 40% 100%, 35% 99%, 30% 100%, 25% 99%, 20% 100%, 15% 99%, 10% 100%, 5% 99%, 0 100%);
+  }
+  .faded .ticket { color: #9C9689; background: linear-gradient(170deg, #E6E1D4, #D8D2C3); font-weight: 400; filter: blur(0.75px); }
+  .center { text-align: center; }
+  .big { font-size: 26px; font-weight: 800; letter-spacing: 1px; }
+  .row { display: flex; justify-content: space-between; }
+  hr { border: 0; border-top: 2px dashed currentColor; margin: 12px 0; opacity: .7; }
+  .total { font-weight: 800; margin: 16px 0; }
+</style>
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).has('faded')) document.documentElement.className = 'faded';</script>
+<div class="ticket">
+  <div class="center big">ALMACÉN LA ESQUINA</div>
+  <div class="center">Av. Siempreviva 742 - CABA</div>
+  <div class="center">CUIT 30-00000000-0</div>
+  <hr />
+  <div class="row"><span>Fecha 05/12/2026</span><span>18:42</span></div>
+  <div class="row"><span>Ticket N° 0004-00012873</span></div>
+  <hr />
+  <div class="row"><span>LECHE ENTERA 1L x2</span><span>2.380,00</span></div>
+  <div class="row"><span>PAN LACTAL</span><span>2.150,00</span></div>
+  <div class="row"><span>YERBA MATE 1KG</span><span>4.990,00</span></div>
+  <div class="row"><span>QUESO CREMOSO</span><span>5.430,00</span></div>
+  <div class="row"><span>MANZANAS 1KG</span><span>2.100,00</span></div>
+  <div class="row"><span>GALLETITAS</span><span>1.400,00</span></div>
+  <div class="row"><span>ARROZ 1KG</span><span>1.650,00</span></div>
+  <div class="row"><span>FIDEOS 500G</span><span>1.120,00</span></div>
+  <div class="row"><span>ACEITE 900ML</span><span>3.480,00</span></div>
+  <div class="row"><span>HUEVOS x12</span><span>3.900,00</span></div>
+  <div class="row"><span>DETERGENTE</span><span>2.250,00</span></div>
+  <div class="row"><span>PAPEL HIGIENICO x4</span><span>3.600,00</span></div>
+  <div class="row total"><span>TOTAL</span><span>$ 34.450,00</span></div>
+  <div class="row"><span>Efectivo</span><span>40.000,00</span></div>
+  <div class="row"><span>Vuelto</span><span>5.550,00</span></div>
+  <div class="center" style="margin-top:18px">¡GRACIAS POR SU COMPRA!</div>
+</div>
+</body>
+</html>

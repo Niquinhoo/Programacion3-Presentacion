@@ -7,7 +7,7 @@ export const PHONE_POSES = [
   { x: -2.8, y: 0, z: 0, rx: 0.06, ry: 0.45 - TURN, rz: -0.04, s: 1 },        // 1 qué hace: cruza girando y muestra las cámaras
   { x: 2.3, y: -0.1, z: 0, rx: 0.12, ry: -0.95 - TURN, rz: 0, s: 0.92 },         // 2 React vs RN: de perfil para ver las capas
   { x: 2.6, y: -1.7, z: 0.6, rx: -1.3, ry: -0.15 - TURN, rz: 0, s: 0.65 },  // 3 red neuronal: acostado, la red sale de su pantalla
-  { x: 3, y: 0, z: 0, rx: 0.04, ry: -0.25 - TURN, rz: 0, s: 1.05 },           // 4 paso a paso: de frente, se lee la pantalla
+  { x: 3, y: -0.05, z: 0.6, rx: 0.03, ry: -0.18 - TURN, rz: 0, s: 1.1 },      // 4 paso a paso: de frente y más cerca, se leen los clips
   { x: 2.8, y: 0, z: 0.5, rx: 0.05, ry: -0.35 - 2 * TURN, rz: 0, s: 1.05 },   // 5 cierre: otro giro completo
 ];
 

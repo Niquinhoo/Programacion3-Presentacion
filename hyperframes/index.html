@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Los cinco pasos del escáner encadenados (respaldo en un solo video). Cada paso se renderiza aparte: node ../scripts/hf.mjs render -c compositions/paso-N.html. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=780, height=1688" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+<div id="root" data-composition-id="escaner" data-no-timeline data-start="0" data-duration="43" data-width="780" data-height="1688">
+  <div id="paso-1" class="clip" data-composition-id="paso1" data-composition-src="compositions/paso-1.html" data-start="0" data-duration="7.5"></div>
+  <div id="paso-2" class="clip" data-composition-id="paso2" data-composition-src="compositions/paso-2.html" data-start="7.5" data-duration="7"></div>
+  <div id="paso-3" class="clip" data-composition-id="paso3" data-composition-src="compositions/paso-3.html" data-start="14.5" data-duration="9.5"></div>
+  <div id="paso-4" class="clip" data-composition-id="paso4" data-composition-src="compositions/paso-4.html" data-start="24" data-duration="9.6"></div>
+  <div id="paso-5" class="clip" data-composition-id="paso5" data-composition-src="compositions/paso-5.html" data-start="33.6" data-duration="9.4"></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+</script>
+</body>
+</html>
