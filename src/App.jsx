@@ -1,21 +1,53 @@
-import { useEffect, useRef, useState } from 'react';
-import Stage from './scene/Stage.jsx';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Slide from './Slide.jsx';
 import { SLIDES } from './slides.jsx';
 import { stepKey } from './stepper.js';
+import { PresenterDrawer, PresenterWindow } from './Presenter.jsx';
+import WebThreads from './WebThreads.jsx';
+import { threadShape } from './threadShape.js';
 
-const FLOW = SLIDES.findIndex((s) => s.steps); // diapositiva con pasos: las teclas recorren los pasos primero
+const Stage = lazy(() => import('./scene/Stage.jsx'));
+
+const INDICES = {
+  reactRn: SLIDES.findIndex((s) => s.id === 'react-vs-rn'),
+  camera: SLIDES.findIndex((s) => s.id === 'camara-permisos'),
+  neural: SLIDES.findIndex((s) => s.id === 'red-neuronal'),
+  flow: SLIDES.findIndex((s) => s.id === 'flujo'),
+  vibration: SLIDES.findIndex((s) => s.id === 'vibracion'),
+};
 
 export default function App() {
+  const isPresenterView =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('presenter') === '1';
+
+  if (isPresenterView) return <PresenterWindow />;
+  return <Deck />;
+}
+
+function Deck() {
   const track = useRef();
   const progress = useRef(0); // diapositiva actual como número continuo; la escena lo lee en cada frame
   const [current, setCurrent] = useState(0);
-  const step = useRef(0); // paso actual de FLOW; el teléfono lo lee en cada frame
+  const step = useRef(0); // paso actual de flujo; el teléfono lo lee en cada frame
   const [stepView, setStepView] = useState(0);
-  const showStep = (i) => {
+  const [notesOpen, setNotesOpen] = useState(false);
+  const vibrationTrigger = useRef(null);
+  const currentRef = useRef(0);
+
+  const showStep = useCallback((i) => {
     step.current = i;
     setStepView(i);
-  };
+  }, []);
+
+  const handleVibrate = useCallback((pattern) => {
+    vibrationTrigger.current = { pattern, startedAt: performance.now() };
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {
+      // Sin soporte físico o bloqueado en escritorio: la animación 3D sigue funcionando.
+    }
+  }, []);
 
   useEffect(() => {
     const el = track.current;
@@ -27,28 +59,67 @@ export default function App() {
     };
     const onScroll = () => {
       progress.current = el.scrollLeft / el.clientWidth;
-      setCurrent(Math.round(progress.current));
+      const rounded = Math.round(progress.current);
+      currentRef.current = rounded;
+      setCurrent(rounded);
     };
-    // Destino propio: varias teclas seguidas no se pierden aunque el scroll suave siga en curso.
+
     let target = 0;
     const go = (dir) => {
       if (Math.abs(progress.current - target) > 1) target = Math.round(progress.current);
-      // Quieto sobre la diapositiva de pasos (aunque se haya llegado con la rueda): primero cambia el paso.
-      if (Math.abs(progress.current - FLOW) < 0.05) {
-        target = FLOW;
-        const next = stepKey(step.current, dir, SLIDES[FLOW].steps.length);
+      // Quieto sobre la diapositiva de pasos: primero recorre los 5 pasos del escáner.
+      if (Math.abs(progress.current - INDICES.flow) < 0.05) {
+        target = INDICES.flow;
+        const next = stepKey(step.current, dir, SLIDES[INDICES.flow].steps.length);
         if (!next.move) return showStep(next.step);
       }
       target = Math.min(Math.max(target + dir, 0), SLIDES.length - 1);
       el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
     };
+
+    const goToSlide = (idx) => {
+      target = Math.min(Math.max(idx, 0), SLIDES.length - 1);
+      el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
+    };
+
     const onKey = (e) => {
-      if (e.key === ' ' && e.target.closest?.('button')) return; // la barra sobre un paso ya hace clic
+      if (e.key === ' ' && e.target.closest?.('button')) return;
+      if (e.key === 'n' || e.key === 'N') {
+        setNotesOpen((open) => !open);
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'Escape') {
+        setNotesOpen(false);
+        return;
+      }
+      if (e.key === 'Home') {
+        goToSlide(0);
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'End') {
+        goToSlide(SLIDES.length - 1);
+        e.preventDefault();
+        return;
+      }
       if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
       else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
       else return;
       e.preventDefault();
     };
+
+    let ch;
+    if (typeof BroadcastChannel !== 'undefined') {
+      ch = new BroadcastChannel('expensetracker-deck');
+      ch.onmessage = (e) => {
+        if (e.data?.type === 'nav') go(e.data.dir);
+        else if (e.data?.type === 'hello') {
+          ch.postMessage({ type: 'sync', current: currentRef.current, step: step.current });
+        }
+      };
+    }
+
     el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('keydown', onKey);
@@ -56,17 +127,63 @@ export default function App() {
       el.removeEventListener('wheel', onWheel);
       el.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onKey);
+      ch?.close();
     };
-  }, []);
+  }, [showStep]);
+
+  // Sincroniza diapositiva y paso actual con la ventana de presentador.
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return undefined;
+    const ch = new BroadcastChannel('expensetracker-deck');
+    ch.postMessage({ type: 'sync', current, step: stepView });
+    return () => ch.close();
+  }, [current, stepView]);
 
   return (
     <>
-      <Stage progress={progress} step={step} flow={FLOW} />
+      {/* Hilos tenues en diagonal a 45°: se cierran en diapositivas impares y abren un escalón más en cada par. */}
+      <WebThreads
+        className="backdrop"
+        colors={['#0057ff', '#6aa8ff']}
+        coreColor="#0057ff"
+        lightMode
+        threadCount={10}
+        {...threadShape(current)}
+        position={0.5}
+        angle={45}
+        speed={0.1}
+        glow={0.014}
+        falloff={0.75}
+        thickness={0.9}
+        opacity={0.35}
+        shimmer
+        fade={0}
+        grain={0}
+        mouseInteraction={false}
+        pulseOnClick={false}
+      />
+      <Suspense fallback={null}>
+        <Stage progress={progress} step={step} indices={INDICES} vibrationTrigger={vibrationTrigger} />
+      </Suspense>
       <main ref={track} className="track">
         {SLIDES.map((s, i) => (
-          <Slide key={s.id} slide={s} index={i} step={stepView} onStep={showStep} />
+          <Slide
+            key={s.id}
+            slide={s}
+            index={i}
+            step={stepView}
+            onStep={showStep}
+            onVibrate={handleVibrate}
+          />
         ))}
       </main>
+      {notesOpen && (
+        <PresenterDrawer
+          current={current}
+          step={stepView}
+          onClose={() => setNotesOpen(false)}
+        />
+      )}
       <footer className="hud">
         <span>
           {String(current + 1).padStart(2, '0')} / {String(SLIDES.length).padStart(2, '0')}
@@ -74,6 +191,14 @@ export default function App() {
         <div className="bar">
           <div style={{ width: `${(current / (SLIDES.length - 1)) * 100}%` }} />
         </div>
+        <button
+          type="button"
+          className="hud-btn"
+          onClick={() => setNotesOpen((open) => !open)}
+          aria-expanded={notesOpen}
+        >
+          Guion (N)
+        </button>
         <span>← → o rueda</span>
       </footer>
     </>

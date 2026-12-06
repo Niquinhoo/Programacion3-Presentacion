@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { poseAt, weightAt } from './poses.js';
+import { PHONE_POSES, poseAt, weightAt } from './poses.js';
 
 const poses = [{ x: 0 }, { x: 10 }, { x: 20 }];
+
+test('PHONE_POSES cubre las 10 diapositivas', () => {
+  assert.equal(PHONE_POSES.length, 10);
+});
 
 test('poseAt devuelve la pose exacta sobre cada diapositiva', () => {
   assert.equal(poseAt(poses, 0).x, 0);
