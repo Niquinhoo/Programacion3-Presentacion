@@ -247,6 +247,7 @@ if (capabilities.focusMode?.includes('continuous')) {
     side: 'left',
     kicker: 'Recorrido técnico · Red',
     title: 'Cómo viajan las peticiones',
+    quietThreads: true, // el diagrama ocupa la pantalla: los hilos no se abren acá
     // Cada paso elige un flujo de src/scene/requestFlows.js; el diagrama isométrico 3D lo anima salto por salto.
     steps: [
       { label: 'Detectar ticket (IA)', text: 'Tesseract corre en el teléfono. Con confianza < 80 la PWA manda el JPEG 720p (≤ 1 MiB) al Worker: valida el ID token RS256, reserva cuota (10/min · tope US$ 0,50) y recién ahí llama a Workers AI con corte de 10 s. Lectura real: 1,8 s.' },

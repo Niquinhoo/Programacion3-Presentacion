@@ -153,7 +153,7 @@ function Deck() {
         coreColor="#0057ff"
         lightMode
         threadCount={10}
-        {...threadShape(current)}
+        {...threadShape(current, SLIDES[current]?.quietThreads)}
         position={0.5}
         angle={45}
         speed={0.1}
