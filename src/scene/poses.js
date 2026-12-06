@@ -10,9 +10,10 @@ export const PHONE_POSES = [
   { x: 1.95, y: -0.18, z: 0.95, rx: 0.12, ry: -0.32 - 2 * TURN, rz: 0.04, s: 0.94 }, // 4 camara-permisos (POV supermercado con mano y ticket)
   { x: 2.6, y: -1.7, z: 0.6, rx: -1.3, ry: -0.15 - 2 * TURN, rz: 0, s: 0.65 },       // 5 red-neuronal (copy left, acostado)
   { x: 3.0, y: -0.05, z: 0.6, rx: 0.03, ry: -0.18 - 2 * TURN, rz: 0, s: 1.1 },        // 6 flujo (copy left, primer plano clips)
-  { x: -2.8, y: 0, z: 0.1, rx: 0.06, ry: 0.40 - 3 * TURN, rz: -0.04, s: 0.98 },       // 7 arquitectura (copy right)
-  { x: 2.85, y: -0.02, z: 0.45, rx: 0.04, ry: -0.22 - 3 * TURN, rz: 0, s: 1.06 },     // 8 vibracion (copy left, frente claro)
-  { x: 2.8, y: 0, z: 0.5, rx: 0.05, ry: -0.35 - 4 * TURN, rz: 0.02, s: 1.05 },        // 9 cierre (copy left, giro final)
+  { x: 0.2, y: -1.25, z: 1.6, rx: 0.1, ry: -0.6 - 2 * TURN, rz: 0.03, s: 0.42 },     // 7 peticiones (origen del diagrama isométrico)
+  { x: -2.8, y: 0, z: 0.1, rx: 0.06, ry: 0.40 - 3 * TURN, rz: -0.04, s: 0.98 },       // 8 arquitectura (copy right)
+  { x: 2.85, y: -0.02, z: 0.45, rx: 0.04, ry: -0.22 - 3 * TURN, rz: 0, s: 1.06 },     // 9 vibracion (copy left, frente claro)
+  { x: 2.8, y: 0, z: 0.5, rx: 0.05, ry: -0.35 - 4 * TURN, rz: 0.02, s: 1.05 },        // 10 cierre (copy left, giro final)
 ];
 
 const smooth = (t) => t * t * (3 - 2 * t);

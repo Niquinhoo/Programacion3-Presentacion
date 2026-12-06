@@ -243,6 +243,20 @@ if (capabilities.focusMode?.includes('continuous')) {
     body: <p className="note">→ avanza el paso · el teléfono muestra la app real</p>,
   },
   {
+    id: 'peticiones',
+    side: 'left',
+    kicker: 'Recorrido técnico · Red',
+    title: 'Cómo viajan las peticiones',
+    // Cada paso elige un flujo de src/scene/requestFlows.js; el diagrama isométrico 3D lo anima salto por salto.
+    steps: [
+      { label: 'Detectar ticket (IA)', text: 'Tesseract corre en el teléfono. Con confianza < 80 la PWA manda el JPEG 720p (≤ 1 MiB) al Worker: valida el ID token RS256, reserva cuota (10/min · tope US$ 0,50) y recién ahí llama a Workers AI con corte de 10 s. Lectura real: 1,8 s.' },
+      { label: 'Guardar gasto', text: 'El WebP (~18 KB) va directo a Cloudinary con un preset unsigned, sin pasar por el Worker. Firestore guarda solo datos + secure_url: setDoc escribe primero en la caché de IndexedDB y onSnapshot pinta el gasto antes de que confirme el servidor.' },
+      { label: 'Sin conexión', text: 'Sin red el gasto igual se guarda en la caché local y el Blob espera en la cola de IndexedDB. Al evento online la cola sube la foto y completa receiptUrl con updateDoc: hasta 8 intentos.' },
+      { label: 'Borrar comprobante', text: 'Borrar en Cloudinary exige el API Secret, así que firma el Worker (SHA-1). Antes consulta Firestore con limit 1: si algún gasto todavía usa la URL responde 409 y no borra nada.' },
+    ],
+    body: <p className="note">→ avanza el flujo · azul = pedido · celeste = respuesta</p>,
+  },
+  {
     id: 'arquitectura',
     side: 'right',
     kicker: 'Arquitectura, Offline y Seguridad',

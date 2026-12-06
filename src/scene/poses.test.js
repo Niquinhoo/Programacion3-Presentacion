@@ -4,8 +4,8 @@ import { PHONE_POSES, poseAt, weightAt } from './poses.js';
 
 const poses = [{ x: 0 }, { x: 10 }, { x: 20 }];
 
-test('PHONE_POSES cubre las 10 diapositivas', () => {
-  assert.equal(PHONE_POSES.length, 10);
+test('PHONE_POSES cubre las 11 diapositivas', () => {
+  assert.equal(PHONE_POSES.length, 11);
 });
 
 test('poseAt devuelve la pose exacta sobre cada diapositiva', () => {

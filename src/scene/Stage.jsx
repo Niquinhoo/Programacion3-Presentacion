@@ -5,10 +5,11 @@ import SupermarketPov from './SupermarketPov.jsx';
 import Phone from './Phone.jsx';
 import TwinNativePhone from './TwinNativePhone.jsx';
 import NeuralNet from './NeuralNet.jsx';
+import RequestFlows from './RequestFlows.jsx';
 
 // Un solo canvas fijo detrás de todas las diapositivas: los objetos 3D viajan entre ellas.
 // eventSource en #root: el canvas no recibe clics (pointer-events: none) pero igual sabe dónde está el puntero.
-export default function Stage({ progress, step, indices, vibrationTrigger }) {
+export default function Stage({ progress, step, stepView, indices, vibrationTrigger }) {
   return (
     <Canvas
       className="stage"
@@ -33,6 +34,7 @@ export default function Stage({ progress, step, indices, vibrationTrigger }) {
       </Suspense>
       <Phone progress={progress} indices={indices} step={step} vibrationTrigger={vibrationTrigger} />
       <NeuralNet progress={progress} index={indices.neural} />
+      <RequestFlows progress={progress} index={indices.requests} flow={stepView} />
     </Canvas>
   );
 }

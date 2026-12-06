@@ -29,7 +29,7 @@ function useElapsedTimer(initialRunning = false) {
 function resolveSpeech(current, step) {
   const id = SLIDE_IDS[current] || SLIDE_IDS[0];
   const entry = SPEECH[id];
-  const stepEntry = id === 'flujo' && entry.stepSpeeches ? entry.stepSpeeches[step] : null;
+  const stepEntry = entry.stepSpeeches?.[step] ?? null;
   const nextId = SLIDE_IDS[current + 1];
   const nextEntry = nextId ? SPEECH[nextId] : null;
   return { id, entry, stepEntry, nextEntry };

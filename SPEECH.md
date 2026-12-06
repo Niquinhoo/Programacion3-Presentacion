@@ -1,6 +1,6 @@
 # Guion oral de exposición — ExpenseTracker (Programación III · UNViMe)
 
-Duración estimada: **~9 minutos** (10 diapositivas, con 5 pasos interactivos en el escáner).  
+Duración estimada: **~11 minutos** (11 diapositivas, con 5 pasos en el escáner y 4 flujos de red en el diagrama isométrico).  
 Atajos en vivo: `←` / `→` o `PageUp` / `PageDown` para avanzar, **`N`** para abrir o cerrar este guion en pantalla, **`Ventana aparte ↗`** para abrir `?presenter=1` en el monitor del expositor.
 
 ---
@@ -19,6 +19,19 @@ Atajos en vivo: `←` / `→` o `PageUp` / `PageDown` para avanzar, **`N`** para
 | Sensor (Vibration API) | **14 variaciones en uso + 6 de laboratorio**, listener global `useButtonVibration` con `data-vibration` | `DISPOSITIVOS.md` |
 | Cola offline | IndexedDB (`receiptQueue.js`), hasta **8 reintentos** | `DISPOSITIVOS.md` |
 | URL pública | `https://expense-tracker-pwa-stp4.nicotrib699.workers.dev` | `README.md` |
+
+---
+
+## Recorrido técnico de las peticiones (diapositiva 08)
+
+Cada fila es un salto que el diagrama isométrico anima. Azul = pedido, celeste = respuesta.
+
+| Flujo | Recorrido | Datos clave | Código en `Programacion3/pwa` |
+| --- | --- | --- | --- |
+| **Detectar ticket** | PWA → Tesseract → PWA → Worker → Firebase → Workers AI → Worker → PWA | OCR local con umbral **80** (ticket gastado: **67**). `POST /api/receipts/read`: JPEG ≤ **1 MiB**, ≤ **720 × 2560 px**, ID token **RS256**. Cuota **10/min** y **US$ 0,50/mes** antes de llamar al modelo. Corte **10 s** en Worker (**15 s** en cliente). Real: **1,8 s**, **1.725 tokens** | `worker/read-receipt/`, `worker/quota/` |
+| **Guardar gasto** | PWA → Cloudinary → PWA → IndexedDB → Firestore → PWA | Upload *unsigned* directo (WebP **~18 KB**), el Worker no participa. `doc()` genera el id en el cliente; `setDoc` escribe en la caché y `onSnapshot` pinta antes de confirmar | `useSaveExpense.js`, `ExpensesContext.jsx`, `cloudinary.js` |
+| **Sin conexión** | PWA → IndexedDB → (online) Cloudinary → IndexedDB → Firestore → PWA | Blob en la cola `expensetracker-receipts`; al evento `online` sube y hace `updateDoc(receiptUrl)`. Hasta **8 intentos**; los errores de red frenan la cola sin gastar intentos. Si el gasto se borró, la foto se descarta tras **60 s** de gracia | `receiptQueue.js`, `useReceiptQueue.js` |
+| **Borrar comprobante** | PWA → Firestore · PWA → Worker → Firestore → Cloudinary → Worker → PWA | `deleteDoc` + tarea `delete` en la cola. `POST /api/receipts/delete`: consulta con `limit 1`; **409** si la URL sigue en uso; si no, `destroy` firmado **SHA-1** con el API Secret | `worker/delete-receipt/` |
 
 ---
 
@@ -77,21 +90,33 @@ Atajos en vivo: `←` / `→` o `PageUp` / `PageDown` para avanzar, **`N`** para
 
 ---
 
-### 08 · Arquitectura — `Capas limpias y borde seguro` (~55 s)
+### 08 · Red — `Cómo viajan las peticiones` (4 flujos, ~2 min)
+> *En escena: diagrama isométrico con tres zonas (Teléfono, Borde · Cloudflare, Nube) y el teléfono como origen. Usar `→` para cambiar de flujo; dejar que el paquete complete una vuelta en cada uno.*
+
+«Esta diapositiva muestra la red por dentro. El diagrama tiene tres zonas: el teléfono, donde corren la PWA, Tesseract e IndexedDB; el borde de Cloudflare, con nuestro Worker y Workers AI; y la nube, con Firebase y Cloudinary. En azul viaja el pedido y en celeste vuelve la respuesta.»
+
+1. **Detectar ticket (IA):** «La foto en WebP de 1200 px se lee primero en el propio teléfono con Tesseract: cero red y cero costo. Si la confianza baja de **80** —en el ticket gastado dio **67**— la PWA hace un `POST /api/receipts/read` con un JPEG de 720p (máximo **1 MiB**) y el ID token anónimo de Firebase. El Worker corta en el primer control que falla: verifica la firma **RS256**, valida la imagen, reserva cuota en Firestore (**10/min**, tope **US$ 0,50**) y recién ahí llama a `clairic-flash` con corte de **10 s**. Respondió en **1,8 s** con **1.725 tokens**. La persona siempre confirma.»
+2. **Guardar gasto:** «La foto no pasa por nuestro servidor: va directo a Cloudinary con un *Upload Preset unsigned*, unos **18 KB**, y vuelve la `secure_url`. `setDoc` genera el id en el cliente y escribe primero en la caché de IndexedDB: `onSnapshot` pinta el gasto antes de que Firestore confirme. Es *latency compensation*.»
+3. **Sin conexión:** «Sin red, el gasto se guarda igual en la caché y el Blob queda en nuestra cola de IndexedDB, que sobrevive al cierre de la PWA. Con el evento `online` la cola sube la foto y completa `receiptUrl` con `updateDoc`. Hasta **8 intentos**, y si el error es de red frena sin gastarlos.»
+4. **Borrar comprobante:** «Borrar la imagen exige el API Secret, que nunca llega al navegador: la PWA llama a `/api/receipts/delete` y firma el Worker con **SHA-1**. Antes consulta Firestore con `limit 1`: si algún gasto todavía usa la URL responde **409** y no borra nada.»
+
+---
+
+### 09 · Arquitectura — `Capas limpias y borde seguro` (~55 s)
 > *En escena: el teléfono cruza a la izquierda.*
 
 «En arquitectura respetamos tres capas estrictas: ninguna pantalla llama directo a Firebase, Cloudinary o `navigator.vibrate`; todo pasa por hooks, el `ExpensesContext` y servicios aislados. Para lograr *offline-first* completo, Firestore cachea los documentos en IndexedDB y nuestra `receiptQueue` guarda ahí mismo los Blobs pendientes con hasta **8 reintentos** al evento `online`. Además, el Worker firma en el servidor el borrado SHA-1 en Cloudinary verificando antes con Firestore que el comprobante sea huérfano (**409** si sigue en uso). Y aprendimos con el incidente del 28 de noviembre que toda variable `VITE_` se incrusta en el bundle público: hoy los secretos viven solo en el Worker.»
 
 ---
 
-### 09 · Sensor — `Vibration API en cada acción` (~50 s)
+### 10 · Sensor — `Vibration API en cada acción` (~50 s)
 > *En escena: hacer clic en «Eliminado» y «Error» para hacer vibrar al teléfono 3D.*
 
 «Como sensor del Sprint 4 elegimos la **Vibration API** para confirmar acciones sin depender de mirar la pantalla. Implementamos **14 variaciones en uso más 6 de laboratorio** en Ajustes, controladas por un único listener global en el layout que lee el atributo `data-vibration` de cada botón. Al tocar cualquiera de estos patrones acá en pantalla, ven al teléfono 3D vibrar exactamente con el ritmo real en milisegundos —como Guardado `[100]`, Eliminado `[80, 80, 80]` o Error `[60, 40, 60, 40, 60]`—. Como Safari iOS no implementa `navigator.vibrate`, aplicamos mejora progresiva deshabilitando el interruptor con aviso explicativo.»
 
 ---
 
-### 10 · Cierre — `¿Preguntas?` (~35 s)
+### 11 · Cierre — `¿Preguntas?` (~35 s)
 > *En escena: giro completo final y QR listo para escanear.*
 
 «Para cerrar, la conclusión coincide exactamente con la teoría de la cátedra: no existe una tecnología móvil superior en todo, sino una que encaja mejor con los requisitos. Para ExpenseTracker —una app de gestión de datos donde distribuir por URL sin tiendas y controlar la cámara con `getUserMedia()` pesó más que el soporte háptico en iOS—, la PWA fue la decisión más sólida. Pueden escanear el QR para probarla en vivo en Cloudflare Workers. Muchas gracias.»

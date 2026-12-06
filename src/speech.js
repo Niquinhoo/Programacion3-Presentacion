@@ -7,6 +7,7 @@ export const SLIDE_IDS = [
   'camara-permisos',
   'red-neuronal',
   'flujo',
+  'peticiones',
   'arquitectura',
   'vibracion',
   'cierre',
@@ -92,7 +93,7 @@ export const SPEECH = {
     ],
     speech:
       'Acá vemos en la pantalla del teléfono los cinco pasos reales del escáner, grabados sobre la PWA con HyperFrames. Vamos recorriendo uno por uno con la flecha derecha.',
-    cue: 'Usar → para recorrer los 5 pasos dentro de esta diapositiva antes de pasar a Arquitectura.',
+    cue: 'Usar → para recorrer los 5 pasos dentro de esta diapositiva antes de pasar a Peticiones.',
     stepSpeeches: [
       {
         label: '1 · Cámara guiada',
@@ -127,7 +128,49 @@ export const SPEECH = {
         durationSec: 25,
         speech:
           'Paso 5: Almacenamiento desacoplado. Como las bases documentales tienen un límite de 1 MiB por documento y no están pensadas para binarios, el WebP sube a Cloudinary vía FormData con un Upload Preset unsigned, y Firestore guarda únicamente los datos del gasto junto a la secure_url. Luego la UI pide miniaturas 144×144 en WebP de apenas 1,5 KB para el listado.',
-        cue: 'Mostrar el documento JSON real de Firestore y avanzar a Arquitectura.',
+        cue: 'Mostrar el documento JSON real de Firestore y avanzar a Peticiones.',
+      },
+    ],
+  },
+  peticiones: {
+    title: 'Cómo viajan las peticiones (diagrama isométrico)',
+    durationSec: 110,
+    theory: [
+      'Cliente, borde y nube: qué corre en cada capa y por qué',
+      'Latency compensation y offline-first (caché de Firestore + cola en IndexedDB)',
+      'Secretos solo en el servidor: la firma y el token se validan en el Worker',
+    ],
+    speech:
+      'Esta diapositiva muestra la red por dentro. El diagrama tiene tres zonas: el teléfono, donde corren la PWA, Tesseract y IndexedDB; el borde de Cloudflare, donde está nuestro Worker y Workers AI; y la nube, con Firebase y Cloudinary. El teléfono de la izquierda es el origen de cada pedido. En azul viaja el pedido y en celeste vuelve la respuesta. Vamos a recorrer cuatro flujos con la flecha derecha.',
+    cue: 'Usar → para recorrer los 4 flujos; dejar que el paquete complete al menos una vuelta en cada uno.',
+    stepSpeeches: [
+      {
+        label: '1 · Detectar ticket (IA)',
+        durationSec: 32,
+        speech:
+          'Primer flujo, detectar un ticket. La foto ya optimizada a WebP de 1200 píxeles se lee primero en el propio teléfono con Tesseract: cero red y cero costo. Si la confianza baja de 80 —en el ticket gastado dio 67— la PWA hace un POST a /api/receipts/read con un JPEG de 720p, como máximo 1 MiB, y el ID token anónimo de Firebase. El Worker hace cuatro cosas en orden y corta en la primera que falla: verifica la firma RS256 del token contra las claves públicas de Google, valida el tamaño de la imagen, reserva cuota en Firestore —10 lecturas por minuto y tope de US$ 0,50 al mes— y recién ahí llama a clairic-flash con un corte de 10 segundos. En la medición real respondió en 1,8 segundos con 1.725 tokens. La PWA valida los campos y la persona siempre confirma.',
+        cue: 'Señalar el salto Worker → Firebase: ahí se frena cualquier abuso antes de gastar en IA.',
+      },
+      {
+        label: '2 · Guardar gasto',
+        durationSec: 26,
+        speech:
+          'Segundo flujo, guardar. La foto no pasa por nuestro servidor: va directo del teléfono a Cloudinary con un Upload Preset unsigned, unos 18 KB en WebP, y vuelve la secure_url. Después setDoc genera el id en el cliente y escribe primero en la caché de IndexedDB; por eso onSnapshot pinta el gasto al instante, antes de que Firestore confirme. Es latency compensation: la interfaz no espera a la red.',
+        cue: 'Marcar que el Worker no participa: el binario va al CDN y Firestore solo guarda datos.',
+      },
+      {
+        label: '3 · Sin conexión',
+        durationSec: 24,
+        speech:
+          'Tercer flujo, sin conexión. Si no hay red, el gasto igual se guarda en la caché local de Firestore y el Blob de la foto queda en nuestra cola de IndexedDB, que sobrevive aunque se cierre la PWA. Cuando el navegador dispara el evento online, la cola sube la foto a Cloudinary y completa receiptUrl con updateDoc. Reintenta hasta 8 veces y frena si el error es de conexión, para no gastar intentos.',
+        cue: 'Señalar IndexedDB como punto de espera entre el teléfono y la nube.',
+      },
+      {
+        label: '4 · Borrar comprobante',
+        durationSec: 26,
+        speech:
+          'Cuarto flujo, borrar. Eliminar el gasto es un deleteDoc, pero borrar la imagen en Cloudinary exige el API Secret, y ese secreto nunca puede llegar al navegador. Por eso la PWA llama a /api/receipts/delete y firma el Worker con SHA-1. Antes consulta Firestore con limit 1: si algún gasto todavía usa esa URL responde 409 y no borra nada. Solo se eliminan comprobantes huérfanos.',
+        cue: 'Cerrar con la idea: lo que necesita secretos vive en el Worker; lo demás va directo del cliente.',
       },
     ],
   },

@@ -13,6 +13,7 @@ const INDICES = {
   camera: SLIDES.findIndex((s) => s.id === 'camara-permisos'),
   neural: SLIDES.findIndex((s) => s.id === 'red-neuronal'),
   flow: SLIDES.findIndex((s) => s.id === 'flujo'),
+  requests: SLIDES.findIndex((s) => s.id === 'peticiones'),
   vibration: SLIDES.findIndex((s) => s.id === 'vibracion'),
 };
 
@@ -60,6 +61,8 @@ function Deck() {
     const onScroll = () => {
       progress.current = el.scrollLeft / el.clientWidth;
       const rounded = Math.round(progress.current);
+      // Cada diapositiva con pasos arranca en el primero.
+      if (rounded !== currentRef.current) showStep(0);
       currentRef.current = rounded;
       setCurrent(rounded);
     };
@@ -67,10 +70,12 @@ function Deck() {
     let target = 0;
     const go = (dir) => {
       if (Math.abs(progress.current - target) > 1) target = Math.round(progress.current);
-      // Quieto sobre la diapositiva de pasos: primero recorre los 5 pasos del escáner.
-      if (Math.abs(progress.current - INDICES.flow) < 0.05) {
-        target = INDICES.flow;
-        const next = stepKey(step.current, dir, SLIDES[INDICES.flow].steps.length);
+      // Quieto sobre una diapositiva con pasos (escáner, peticiones): primero recorre sus pasos.
+      const here = Math.round(progress.current);
+      const steps = SLIDES[here]?.steps;
+      if (steps && Math.abs(progress.current - here) < 0.05) {
+        target = here;
+        const next = stepKey(step.current, dir, steps.length);
         if (!next.move) return showStep(next.step);
       }
       target = Math.min(Math.max(target + dir, 0), SLIDES.length - 1);
@@ -163,7 +168,7 @@ function Deck() {
         pulseOnClick={false}
       />
       <Suspense fallback={null}>
-        <Stage progress={progress} step={step} indices={INDICES} vibrationTrigger={vibrationTrigger} />
+        <Stage progress={progress} step={step} stepView={stepView} indices={INDICES} vibrationTrigger={vibrationTrigger} />
       </Suspense>
       <main ref={track} className="track">
         {SLIDES.map((s, i) => (
