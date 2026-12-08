@@ -201,7 +201,7 @@ export default function Slide({ slide, index, step, onStep, onVibrate }) {
                   />
                 ))}
               </svg>
-              <p className="vib-wave-desc">{activeVib.desc} · tocá un botón para vibrar el teléfono 3D.</p>
+              <p className="vib-wave-desc">{activeVib.desc}</p>
             </div>
           </div>
         )}

@@ -11,8 +11,7 @@ export const SLIDES = [
     body: (
       <>
         <p>
-          PWA para registrar gastos en pesos argentinos: cámara guiada, OCR local con respaldo de IA,
-          comprobantes WebP en Cloudinary y vibración háptica.
+          PWA de gastos en ARS: cámara guiada, OCR + IA, comprobantes WebP y respuesta háptica.
         </p>
         <div className="metrics">
           <div className="metric"><strong>4 sprints</strong><span>STP1 → STP4</span></div>
@@ -33,24 +32,23 @@ export const SLIDES = [
         <div className="timeline">
           <div className="sprint-row">
             <span className="sprint-tag">STP1 · 13</span>
-            <p><b>Expo / React Native</b> — interfaz base y 3 gastos fijos en memoria, sin persistencia.</p>
+            <p><b>Expo / React Native</b> — UI base en memoria.</p>
           </div>
           <div className="sprint-row">
             <span className="sprint-tag">STP2 · +8</span>
-            <p><b>PWA React + Vite + D1</b> — Cache API offline · Lighthouse <b>100</b> Acc / <b>100</b> BP.</p>
+            <p><b>PWA React + Vite + D1</b> — Offline · Lighthouse <b>100/100</b>.</p>
           </div>
           <div className="sprint-row">
             <span className="sprint-tag">STP3 · +8</span>
-            <p><b>Context + Firestore</b> — tiempo real <span className="pill-mono">onSnapshot</span> y caché en IndexedDB.</p>
+            <p><b>Context + Firestore</b> — Tiempo real + caché IndexedDB.</p>
           </div>
           <div className="sprint-row">
             <span className="sprint-tag">STP4 · +24</span>
-            <p><b>Solo PWA</b> — cámara guiada, OCR + IA, WebP en Cloudinary y Vibration API.</p>
+            <p><b>Solo PWA</b> — Cámara guiada, OCR + IA, Cloudinary y hápticos.</p>
           </div>
         </div>
         <p className="note">
-          En <b>STP4</b> retiramos Expo (<b>−13.918 líneas</b>): mantener dos bases sin trabajo nuevo
-          multiplica el costo sin aportar valor.
+          En <b>STP4</b> retiramos Expo (<b>−13.918 líneas</b>) para sostener una sola base.
         </p>
       </>
     ),
@@ -70,35 +68,34 @@ export const SLIDES = [
           <div className="versus-row">
             <span className="versus-topic">Distribución</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Enlace web directo, sin tiendas ni comisiones</div>
-              <div className="versus-cell native">App Store, Play Store o Expo Go al desarrollar</div>
+              <div className="versus-cell pwa">URL directa, sin tiendas</div>
+              <div className="versus-cell native">App Store / Play Store</div>
             </div>
           </div>
           <div className="versus-row">
             <span className="versus-topic">Actualizaciones</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Cada mejora llega al instante al abrir la URL</div>
-              <div className="versus-cell native">Nuevo binario y revisión de tienda, o envío OTA</div>
+              <div className="versus-cell pwa">Al instante al abrir la URL</div>
+              <div className="versus-cell native">Binario, revisión o envío OTA</div>
             </div>
           </div>
           <div className="versus-row">
             <span className="versus-topic">Hardware y sensores</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Cámara, GPS y offline; limitado en iOS (sin vibración)</div>
-              <div className="versus-cell native">Acceso total en iOS y Android: hápticos, Bluetooth, NFC</div>
+              <div className="versus-cell pwa">Cámara, GPS · iOS limitado</div>
+              <div className="versus-cell native">Acceso total: hápticos, BT, NFC</div>
             </div>
           </div>
           <div className="versus-row">
             <span className="versus-topic">Alcance ideal</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Gestión de datos y una sola base para web, PC y móvil</div>
-              <div className="versus-cell native">Apps intensivas en gráficos, 2° plano o hardware nativo</div>
+              <div className="versus-cell pwa">Gestión de datos multiplataforma</div>
+              <div className="versus-cell native">Gráficos intensivos o 2° plano</div>
             </div>
           </div>
         </div>
         <p className="note">
-          Mismo conocimiento de React, distintas capacidades: para <b>ExpenseTracker</b>, distribuir por
-          URL y controlar la cámara pesó más que los hápticos en iPhone.
+          Mismo React, distinto alcance: URL directa y control de cámara definieron la PWA.
         </p>
       </>
     ),
@@ -115,21 +112,21 @@ export const SLIDES = [
             <span className="pillar-num">01</span>
             <div>
               <h3>Web App Manifest</h3>
-              <p>Modo <span className="pill-mono">standalone</span>, íconos 192/512 maskable y entrega directa por URL sin tiendas.</p>
+              <p>Instalable en modo <span className="pill-mono">standalone</span> directo desde una URL.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">02</span>
             <div>
               <h3>Service Worker + HTTPS</h3>
-              <p>Ciclo <span className="pill-mono">register → install → activate</span>. Con <span className="pill-mono">applyWhenIdle()</span> evita recargar en medio de un escaneo.</p>
+              <p>Proxy offline-first; <span className="pill-mono">applyWhenIdle()</span> actualiza solo en reposo.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">03</span>
             <div>
               <h3>APIs Web + Mejora Progresiva</h3>
-              <p>Cámara, IndexedDB y vibración: si un navegador no soporta un sensor (Safari iOS), la app degrada sin romperse.</p>
+              <p>Cámara, IndexedDB y vibración: degrada sin romperse si falta soporte.</p>
             </div>
           </div>
         </div>
@@ -150,17 +147,10 @@ export const SLIDES = [
   minBrightness: 75, maxGlare: 0.12, minContrast: 22,
   minSharpness: 150, minTextDensity: 0.04, maxMotion: 14,
 };
-// Laplaciano de 4 vecinos sobre escala de grises BT.601:
-for (let y = 1; y < height - 1; y++) {
-  for (let x = 1; x < width - 1; x++) {
-    const i = y * width + x;
-    const lap = gray[i-1] + gray[i+1] + gray[i-width] + gray[i+width] - 4 * gray[i];
-    lapSum += lap; lapSq += lap * lap; count++;
-  }
-}
-const lapMean = count ? lapSum / count : 0;
-const sharpness = count ? lapSq / count - lapMean ** 2 : 0;`,
-        note: 'Puro JavaScript sin librerías: calcula brillo, reflejo, movimiento y varianza del laplaciano antes de llamar al OCR.',
+// Varianza del laplaciano (4 vecinos) en escala de grises:
+const lap = gray[i-1] + gray[i+1] + gray[i-w] + gray[i+w] - 4 * gray[i];
+const sharpness = lapSq / count - (lapSum / count) ** 2;`,
+        note: 'JS puro: mide luz, reflejo, nitidez y movimiento antes de llamar al OCR.',
       },
       {
         label: 'useFrameAnalysis.js',
@@ -169,40 +159,27 @@ const sharpness = count ? lapSq / count - lapMean ** 2 : 0;`,
         code: `const ANALYSIS_EVERY_MS = 200;
 const HOLD_MS = 900; // encuadre estable antes del disparo
 
-const shot = grabGuide(element, guide.current, ANALYSIS_WIDTH);
-const { gray, metrics } = measureCanvas(shot, previous);
-previous = gray;
-const result = evaluateQuality(metrics);
-if (result.ok) {
-  if (!wasOk) callbacks.current.onFramed();
+const { metrics } = measureCanvas(grabGuide(el, guide.current), prev);
+if (evaluateQuality(metrics).ok) {
   goodSince ||= now;
   const progress = Math.min(1, (now - goodSince) / HOLD_MS);
-  setHold(progress);
-  if (progress >= 1) { goodSince = 0; callbacks.current.onSteady(); }
-} else { goodSince = 0; setHold(0); }`,
-        note: 'Analiza solo el recorte del recuadro guía cada 200 ms; con todo en verde 0,9 s seguidos dispara solo y vibra.',
+  if (progress >= 1) callbacks.current.onSteady();
+} else { goodSince = 0; }`,
+        note: 'Analiza el recuadro guía cada 200 ms; tras 0,9 s en verde dispara sola.',
       },
       {
         label: 'useCamera.js',
         path: 'pwa/src/hooks/useCamera.js',
         badge: 'L11–L50',
-        code: `// Just-in-time: se saltea la intro si el permiso ya estaba dado
-const status = await navigator.permissions.query({ name: 'camera' });
-const stream = await navigator.mediaDevices.getUserMedia({
-  audio: false,
-  video: {
-    facingMode: { ideal: 'environment' },
-    width: { ideal: 1920 }, height: { ideal: 1080 },
-  },
+        code: `const stream = await navigator.mediaDevices.getUserMedia({
+  video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } },
 });
 const track = stream.getVideoTracks()[0];
-const capabilities = track.getCapabilities?.() ?? {};
-setTorch({ available: Boolean(capabilities.torch), on: false });
-if (capabilities.focusMode?.includes('continuous')) {
-  track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] })
-    .catch(() => {});
-}`,
-        note: 'Pre-Permission Dialog propio + enfoque continuo en Android + linterna si el dispositivo la expone; si falla, degrada a galería.',
+const caps = track.getCapabilities?.() ?? {};
+setTorch({ available: Boolean(caps.torch), on: false });
+if (caps.focusMode?.includes('continuous'))
+  track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });`,
+        note: 'Permiso just-in-time + enfoque continuo + linterna; si falla, cae a galería.',
       },
     ],
     body: null,
@@ -215,9 +192,9 @@ if (capabilities.focusMode?.includes('continuous')) {
     body: (
       <>
         <ol>
-          <li><b>Tesseract.js (LSTM)</b> en español corre local, gratis y sin red tras umbral adaptativo de <b>Bradley</b>.</li>
-          <li>Si la confianza baja de <b>80</b> o falta el total, el Worker consulta <b>Workers AI</b> (<span className="pill-mono">clairic-flash</span>).</li>
-          <li>Medición real (28/11, ticket <i>D AMORE</i> <b>$ 11.700</b>): al agrupar campos en <b>2 pasadas</b> bajamos de 39,2 a 20,4 neuronas.</li>
+          <li><b>OCR local (LSTM):</b> Tesseract.js + umbral de Bradley, gratis y sin red.</li>
+          <li><b>Respaldo IA:</b> solo si la confianza baja de <b>80</b> o falta el total (<span className="pill-mono">clairic-flash</span>).</li>
+          <li><b>Optimización:</b> agrupar en <b>2 pasadas</b> bajó de 39,2 a <b>20,4 neuronas</b> por ticket.</li>
         </ol>
         <div className="metrics">
           <div className="metric"><strong>OCR 65 → 1,8 s</strong><span>respuesta Worker</span></div>
@@ -234,13 +211,13 @@ if (capabilities.focusMode?.includes('continuous')) {
     title: 'Escanear un comprobante',
     // Cada paso tiene su clip en public/clips/escaner-0N.mp4 (hyperframes/compositions/paso-N.html).
     steps: [
-      { label: 'Cámara guiada', text: 'Mide luz, reflejo, nitidez (laplaciano) y movimiento cada 200 ms; tras 0,9 s estables dispara sola y recorta el ticket.' },
-      { label: 'Optimizar a WebP', text: '<canvas> a máx. 1200 px y toBlob WebP 0,6 sin librerías: 64 KB → 21 KB en la demo (128 KB → 18 KB en producción).' },
-      { label: 'OCR local (LSTM)', text: 'Gris + umbral adaptativo Bradley y Tesseract.js en el teléfono, gratis y sin red: confianza 90/100 (≥ 80, sin llamar a la IA).' },
-      { label: 'IA si duda', text: 'Con confianza < 80 (67 en ticket gastado) o sin total, el Worker valida token RS256, aplica cuota (10/min, tope US$ 0,50) y consulta IA. Siempre confirma la persona.' },
-      { label: 'Cloudinary + Firestore', text: 'La foto WebP va al CDN (miniatura 144×144 de 1,5 KB); Firestore guarda solo los datos y receiptUrl en tiempo real.' },
+      { label: 'Cámara guiada', text: 'Evalúa luz, reflejo, nitidez y quietud cada 200 ms; dispara sola a los 0,9 s.' },
+      { label: 'Optimizar a WebP', text: 'Redimensiona en <canvas> a WebP 0,6 sin librerías: 64 → 21 KB (−67 %).' },
+      { label: 'OCR local (LSTM)', text: 'Umbral de Bradley + Tesseract en el teléfono, sin red (confianza 90/100).' },
+      { label: 'IA si duda', text: 'Si duda (< 80), el Worker aplica cuota y consulta IA. Siempre confirmás.' },
+      { label: 'Cloudinary + Firestore', text: 'WebP al CDN (miniatura 1,5 KB); Firestore guarda solo datos y URL.' },
     ],
-    body: <p className="note">→ avanza el paso · el teléfono muestra la app real</p>,
+    body: <p className="note">→ avanza el paso · app real en pantalla</p>,
   },
   {
     id: 'peticiones',
@@ -250,10 +227,10 @@ if (capabilities.focusMode?.includes('continuous')) {
     quietThreads: true, // el diagrama ocupa la pantalla: los hilos no se abren acá
     // Cada paso elige un flujo de src/scene/requestFlows.js; el diagrama isométrico 3D lo anima salto por salto.
     steps: [
-      { label: 'Detectar ticket (IA)', text: 'Tesseract corre en el teléfono. Con confianza < 80 la PWA manda el JPEG 720p (≤ 1 MiB) al Worker: valida el ID token RS256, reserva cuota (10/min · tope US$ 0,50) y recién ahí llama a Workers AI con corte de 10 s. Lectura real: 1,8 s.' },
-      { label: 'Guardar gasto', text: 'El WebP (~18 KB) va directo a Cloudinary con un preset unsigned, sin pasar por el Worker. Firestore guarda solo datos + secure_url: setDoc escribe primero en la caché de IndexedDB y onSnapshot pinta el gasto antes de que confirme el servidor.' },
-      { label: 'Sin conexión', text: 'Sin red el gasto igual se guarda en la caché local y el Blob espera en la cola de IndexedDB. Al evento online la cola sube la foto y completa receiptUrl con updateDoc: hasta 8 intentos.' },
-      { label: 'Borrar comprobante', text: 'Borrar en Cloudinary exige el API Secret, así que firma el Worker (SHA-1). Antes consulta Firestore con limit 1: si algún gasto todavía usa la URL responde 409 y no borra nada.' },
+      { label: 'Detectar ticket (IA)', text: 'OCR local primero. Si duda (< 80), el Worker valida token RS256 + cuota y llama a IA (1,8 s).' },
+      { label: 'Guardar gasto', text: 'WebP directo a Cloudinary (unsigned). setDoc escribe en caché local: UI instantánea.' },
+      { label: 'Sin conexión', text: 'Sin red, datos en caché Firestore y foto en cola IndexedDB hasta volver online.' },
+      { label: 'Borrar comprobante', text: 'El Worker verifica en Firestore (409 si sigue en uso) y firma el borrado SHA-1.' },
     ],
     body: <p className="note">→ avanza el flujo · azul = pedido · celeste = respuesta</p>,
   },
@@ -268,22 +245,22 @@ if (capabilities.focusMode?.includes('continuous')) {
           <div className="pillar">
             <span className="pillar-num">01</span>
             <div>
-              <h3>Separación en 3 capas</h3>
-              <p>Pantallas → Hooks / <span className="pill-mono">ExpensesContext</span> → Servicios (<span className="pill-mono">firebase</span>, <span className="pill-mono">cloudinary</span>, <span className="pill-mono">vibration</span>, <span className="pill-mono">receiptQueue</span>).</p>
+              <h3>3 capas desacopladas</h3>
+              <p>Pantallas → Hooks / <span className="pill-mono">ExpensesContext</span> → Servicios aislados.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">02</span>
             <div>
-              <h3>Offline-First doble</h3>
-              <p>Firestore cachea documentos en IndexedDB y la cola de fotos en IndexedDB reintenta hasta <b>8 veces</b> al volver <span className="pill-mono">online</span>.</p>
+              <h3>Offline-first doble</h3>
+              <p>Caché documental de Firestore + cola persistente de fotos en IndexedDB.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">03</span>
             <div>
-              <h3>Worker en el borde</h3>
-              <p>Borrado firmado SHA-1 en Cloudinary solo si no hay referencias (<b>409</b> si sigue en uso). Secretos en Worker, nunca en <span className="pill-mono">VITE_*</span>.</p>
+              <h3>Borde seguro</h3>
+              <p>Cuotas, validación y firmas en el Worker — cero secretos en <span className="pill-mono">VITE_*</span>.</p>
             </div>
           </div>
         </div>
@@ -298,8 +275,7 @@ if (capabilities.focusMode?.includes('continuous')) {
     vibrationPatterns: VIBRATION_LIST,
     body: (
       <p className="note">
-        <b>14 variaciones en uso + 6 de laboratorio</b> mediante un único listener global con{' '}
-        <span className="pill-mono">data-vibration</span>. En Safari iOS degrada con interruptor deshabilitado.
+        <b>14 patrones + 6 de laboratorio</b> con un único listener <span className="pill-mono">data-vibration</span> · degrada en Safari iOS.
       </p>
     ),
   },
@@ -311,8 +287,7 @@ if (capabilities.focusMode?.includes('continuous')) {
     body: (
       <>
         <p className="note">
-          «No hay una tecnología superior en todo: para gestión de datos, distribuir por URL y
-          controlar la cámara sin fricción hizo de la PWA la mejor decisión.»
+          «Para gestión de datos, distribuir por URL y controlar la cámara hizo de la PWA la mejor decisión.»
         </p>
         <div className="qr-card">
           <QrCode />
