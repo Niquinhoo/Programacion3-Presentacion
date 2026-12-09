@@ -1,21 +1,70 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { threadShape } from './threadShape.js';
+import { THREAD_POSES, threadShapeAt } from './threadShape.js';
 
-test('las diapositivas impares cierran el haz', () => {
-  assert.deepEqual(threadShape(0), threadShape(2));
-  assert.deepEqual(threadShape(2), threadShape(8));
+test('THREAD_POSES cubre las 11 diapositivas', () => {
+  assert.equal(THREAD_POSES.length, 11);
 });
 
-test('una diapositiva silenciosa queda cerrada aunque sea par', () => {
-  assert.deepEqual(threadShape(7, true), threadShape(0));
-});
-
-test('cada diapositiva par abre un escalón más que la par anterior', () => {
-  const opens = [1, 3, 5, 7, 9].map((i) => threadShape(i));
-  for (let i = 1; i < opens.length; i++) {
-    assert.ok(opens[i].spread > opens[i - 1].spread);
-    assert.ok(opens[i].taper > opens[i - 1].taper);
+function assertClosePose(actual, expected) {
+  for (const key of Object.keys(expected)) {
+    assert.ok(
+      Math.abs(actual[key] - expected[key]) < 1e-12,
+      `${key}: esperado ${expected[key]}, recibido ${actual[key]}`
+    );
   }
-  assert.ok(opens[0].spread > threadShape(0).spread);
+}
+
+test('threadShapeAt devuelve la pose exacta, interpola y recorta fuera de rango', () => {
+  for (let i = 0; i < THREAD_POSES.length; i++) {
+    assertClosePose(threadShapeAt(i), THREAD_POSES[i]);
+  }
+  const mid = threadShapeAt(0.5);
+  assert.ok(mid.spread > THREAD_POSES[0].spread && mid.spread < THREAD_POSES[1].spread);
+  assert.ok(mid.angle < THREAD_POSES[0].angle && mid.angle > THREAD_POSES[1].angle);
+
+  const midOpen = threadShapeAt(1.5);
+  assert.ok(midOpen.spread < THREAD_POSES[1].spread && midOpen.spread > THREAD_POSES[2].spread);
+
+  assertClosePose(threadShapeAt(-1), THREAD_POSES[0]);
+  assertClosePose(threadShapeAt(99), THREAD_POSES[THREAD_POSES.length - 1]);
+});
+
+test('las diapositivas densas permanecen cerradas y tenues frente a las abiertas', () => {
+  const denseIndices = [2, 4, 5, 7];
+  const openIndices = [1, 3, 6, 8, 9];
+
+  for (const i of denseIndices) {
+    const pose = threadShapeAt(i);
+    assert.ok(pose.spread <= 0.045, `diapositiva ${i} spread=${pose.spread}`);
+    assert.ok(pose.taper <= 0.1, `diapositiva ${i} taper=${pose.taper}`);
+    assert.ok(pose.opacity <= 0.20, `diapositiva ${i} opacity=${pose.opacity}`);
+  }
+
+  for (const i of openIndices) {
+    const pose = threadShapeAt(i);
+    assert.ok(pose.spread >= 0.10, `diapositiva ${i} spread=${pose.spread}`);
+    assert.ok(pose.opacity >= 0.30, `diapositiva ${i} opacity=${pose.opacity}`);
+  }
+});
+
+test('la orientación acompaña el lado libre del layout en cada diapositiva', () => {
+  // Texto a la derecha → teléfono y haz abierto hacia la izquierda (angle < 0, pinch > 0.5).
+  for (const i of [1, 3, 8]) {
+    const pose = threadShapeAt(i);
+    assert.ok(pose.angle < 0, `diapositiva ${i} angle=${pose.angle}`);
+    assert.ok(pose.pinch > 0.5, `diapositiva ${i} pinch=${pose.pinch}`);
+  }
+
+  // Texto a la izquierda → teléfono y haz abierto hacia la derecha (angle > 0, pinch < 0.5).
+  for (const i of [6, 9]) {
+    const pose = threadShapeAt(i);
+    assert.ok(pose.angle > 0, `diapositiva ${i} angle=${pose.angle}`);
+    assert.ok(pose.pinch < 0.5, `diapositiva ${i} pinch=${pose.pinch}`);
+  }
+
+  // React vs RN centrada → haz horizontal centrado.
+  const compare = threadShapeAt(2);
+  assert.equal(compare.angle, 0);
+  assert.equal(compare.pinch, 0.5);
 });

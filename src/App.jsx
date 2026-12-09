@@ -4,7 +4,8 @@ import { SLIDES } from './slides.jsx';
 import { stepKey } from './stepper.js';
 import { PresenterDrawer, PresenterWindow } from './Presenter.jsx';
 import WebThreads from './WebThreads.jsx';
-import { threadShape } from './threadShape.js';
+import { THREAD_POSES, threadShapeAt } from './threadShape.js';
+import { createWheelGate, smoothDamp } from './scrollEngine.js';
 
 const Stage = lazy(() => import('./scene/Stage.jsx'));
 
@@ -50,42 +51,116 @@ function Deck() {
     }
   }, []);
 
+  const getThreadShape = useCallback(() => threadShapeAt(progress.current), []);
+
   useEffect(() => {
     const el = track.current;
-    // La rueda vertical mueve el carril horizontal.
-    const onWheel = (e) => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    };
-    const onScroll = () => {
-      if (!el.clientWidth) return;
-      progress.current = el.scrollLeft / el.clientWidth;
-      const rounded = Math.min(Math.max(Math.round(progress.current), 0), SLIDES.length - 1);
+    const clampSlide = (n) => Math.min(Math.max(n, 0), SLIDES.length - 1);
+    const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const wheelGate = createWheelGate();
+
+    let pos = 0;
+    let vel = 0;
+    let target = 0;
+    let raf = 0;
+    let lastTime = 0;
+    let animating = false;
+    let lastWrittenTop = 0;
+
+    const syncSlideState = (p) => {
+      progress.current = p;
+      const rounded = clampSlide(Math.round(p));
       // Cada diapositiva con pasos arranca en el primero.
       if (rounded !== currentRef.current) showStep(0);
       currentRef.current = rounded;
       setCurrent(rounded);
     };
 
-    let target = 0;
+    const writeScroll = (p) => {
+      lastWrittenTop = p * el.clientHeight;
+      el.scrollTop = lastWrittenTop;
+    };
+
+    const frame = (now) => {
+      const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
+      lastTime = now;
+      const next = smoothDamp(pos, target, vel, 0.17, dt);
+      pos = next.value;
+      vel = next.velocity;
+
+      if (Math.abs(target - pos) < 0.0015 && Math.abs(vel) < 0.01) {
+        pos = target;
+        vel = 0;
+        animating = false;
+        raf = 0;
+        writeScroll(pos);
+        syncSlideState(pos);
+        return;
+      }
+
+      writeScroll(pos);
+      syncSlideState(pos);
+      raf = requestAnimationFrame(frame);
+    };
+
+    const startScroll = (nextTarget) => {
+      target = clampSlide(nextTarget);
+      if (reducedMotion()) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        animating = false;
+        pos = target;
+        vel = 0;
+        writeScroll(pos);
+        syncSlideState(pos);
+        return;
+      }
+      if (!animating) {
+        animating = true;
+        lastTime = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const onScroll = () => {
+      if (!el.clientHeight) return;
+      if (animating || Math.abs(el.scrollTop - lastWrittenTop) <= 2) return;
+      pos = el.scrollTop / el.clientHeight;
+      target = clampSlide(Math.round(pos));
+      vel = 0;
+      syncSlideState(pos);
+    };
+
     const go = (dir) => {
-      if (Math.abs(progress.current - target) > 1) target = Math.round(progress.current);
       // Quieto sobre una diapositiva con pasos (escáner, peticiones): primero recorre sus pasos.
-      const here = Math.round(progress.current);
-      const steps = SLIDES[here]?.steps;
-      if (steps && Math.abs(progress.current - here) < 0.05) {
-        target = here;
+      const steps = SLIDES[target]?.steps;
+      if (steps && Math.abs(pos - target) < 0.25) {
         const next = stepKey(step.current, dir, steps.length);
         if (!next.move) return showStep(next.step);
       }
-      target = Math.min(Math.max(target + dir, 0), SLIDES.length - 1);
-      el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
+      const nextTarget = clampSlide(target + dir);
+      if (nextTarget === target) return;
+      showStep(0);
+      startScroll(nextTarget);
     };
 
     const goToSlide = (idx) => {
-      target = Math.min(Math.max(idx, 0), SLIDES.length - 1);
-      el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
+      const nextTarget = clampSlide(idx);
+      if (nextTarget === target) return;
+      showStep(0);
+      startScroll(nextTarget);
+    };
+
+    const onWheel = (e) => {
+      if (e.target instanceof Element && e.target.closest('.presenter-drawer')) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const dir = wheelGate(e.deltaY, performance.now());
+      if (dir !== 0) go(dir);
+    };
+
+    const onResize = () => {
+      writeScroll(pos);
     };
 
     const onKey = (e) => {
@@ -109,8 +184,8 @@ function Deck() {
         e.preventDefault();
         return;
       }
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
-      else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
+      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
       else return;
       e.preventDefault();
     };
@@ -126,12 +201,15 @@ function Deck() {
       };
     }
 
-    el.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
     window.addEventListener('keydown', onKey);
     return () => {
-      el.removeEventListener('wheel', onWheel);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('wheel', onWheel);
       el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKey);
       ch?.close();
     };
@@ -147,21 +225,19 @@ function Deck() {
 
   return (
     <>
-      {/* Hilos tenues en diagonal a 45°: se cierran en diapositivas impares y abren un escalón más en cada par. */}
+      {/* Hilos tenues interpolados con el scroll continuo: acompañan el lado libre y se cierran/atenúan en escenas densas. */}
       <WebThreads
         className="backdrop"
         colors={['#0057ff', '#6aa8ff']}
         coreColor="#0057ff"
         lightMode
         threadCount={10}
-        {...threadShape(current, SLIDES[current]?.quietThreads)}
-        position={0.5}
-        angle={45}
+        {...THREAD_POSES[0]}
+        getShape={getThreadShape}
         speed={0.1}
         glow={0.014}
         falloff={0.75}
         thickness={0.9}
-        opacity={0.35}
         shimmer
         fade={0}
         grain={0}
@@ -205,7 +281,7 @@ function Deck() {
         >
           Guion (N)
         </button>
-        <span>← → o rueda</span>
+        <span>↑ ↓ o rueda</span>
       </footer>
     </>
   );

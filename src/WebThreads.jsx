@@ -329,6 +329,7 @@ export default function WebThreads({
   pulseOnClick = true,
   paused = false,
   dpr = 2,
+  getShape = null,
   className = '',
   style
 }) {
@@ -375,7 +376,8 @@ export default function WebThreads({
     mouseStrength: clamp(mouseStrength, 0, 1),
     pulseOnClick,
     paused,
-    dpr: Math.max(0.5, dpr)
+    dpr: Math.max(0.5, dpr),
+    getShape
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -486,7 +488,11 @@ export default function WebThreads({
       quiet: 0,
       seen: null,
       spread: null,
-      taper: null
+      taper: null,
+      angle: null,
+      pinch: null,
+      position: null,
+      opacity: null
     };
 
     const resize = () => {
@@ -540,6 +546,7 @@ export default function WebThreads({
       const s = settingsRef.current;
       const introClock = state.introAt < 0 ? 0 : state.clock - state.introAt;
       const introRunning = s.intro && !reduced && introClock < introLength(s);
+      const activeAngle = state.angle ?? s.angle;
       gl.viewport(0, 0, state.width, state.height);
       gl.uniform2f(u.uResolution, state.width, state.height);
       gl.uniform1f(u.uPhase, state.phase);
@@ -548,15 +555,15 @@ export default function WebThreads({
       gl.uniform1f(u.uFrequency, s.frequency);
       gl.uniform1f(u.uSpread, state.spread ?? s.spread);
       gl.uniform1f(u.uTaper, state.taper ?? s.taper);
-      gl.uniform1f(u.uPosition, s.position);
-      gl.uniform1f(u.uPinch, s.pinch);
+      gl.uniform1f(u.uPosition, state.position ?? s.position);
+      gl.uniform1f(u.uPinch, state.pinch ?? s.pinch);
       gl.uniform1f(u.uNodes, s.nodes);
-      gl.uniform2f(u.uAngle, Math.cos(s.angle), Math.sin(s.angle));
+      gl.uniform2f(u.uAngle, Math.cos(activeAngle), Math.sin(activeAngle));
       gl.uniform1f(u.uGlow, s.glow * Math.sqrt(6 / Math.max(s.count, 6)));
       gl.uniform1f(u.uFalloff, s.falloff);
       gl.uniform1f(u.uThickness, s.thickness);
       gl.uniform1f(u.uBrightness, s.brightness);
-      gl.uniform1f(u.uOpacity, s.opacity);
+      gl.uniform1f(u.uOpacity, state.opacity ?? s.opacity);
       gl.uniform1f(u.uMirror, s.mirror ? 1 : 0);
       gl.uniform1f(u.uShimmer, s.shimmer && !reduced ? 1 : 0);
       gl.uniform1f(u.uDepth, s.depth);
@@ -599,10 +606,40 @@ export default function WebThreads({
       state.clock += dt;
       if (state.introAt < 0) state.introAt = state.clock;
       if (!s.paused && !reduced) state.phase += dt * s.speed;
-      // Agregado: spread y taper viajan suaves hacia el valor nuevo en vez de saltar.
-      const shape = reduced || state.spread === null ? 1 : 1 - Math.exp(-dt / 0.45);
-      state.spread = (state.spread ?? s.spread) + (s.spread - (state.spread ?? s.spread)) * shape;
-      state.taper = (state.taper ?? s.taper) + (s.taper - (state.taper ?? s.taper)) * shape;
+      // Agregado: forma continua (spread, taper, angle, pinch, position, opacity) amortiguada hacia getShape/props.
+      const target = s.getShape ? s.getShape() : null;
+      const targetSpread = target?.spread ?? s.spread;
+      const targetTaper = target?.taper ?? s.taper;
+      const targetAngle = target?.angle !== undefined ? (target.angle * Math.PI) / 180 : s.angle;
+      const targetPinch = target?.pinch ?? s.pinch;
+      const targetPosition = target?.position ?? s.position;
+      const targetOpacity = clamp(target?.opacity ?? s.opacity, 0, 1);
+
+      const initialized = state.spread !== null;
+      const ease = reduced || !initialized ? 1 : 1 - Math.exp(-7 * dt);
+      const prevSpread = state.spread;
+      const prevTaper = state.taper;
+      const prevAngle = state.angle;
+      const prevPinch = state.pinch;
+      const prevPosition = state.position;
+      const prevOpacity = state.opacity;
+
+      state.spread = (prevSpread ?? targetSpread) + (targetSpread - (prevSpread ?? targetSpread)) * ease;
+      state.taper = (prevTaper ?? targetTaper) + (targetTaper - (prevTaper ?? targetTaper)) * ease;
+      state.angle = (prevAngle ?? targetAngle) + (targetAngle - (prevAngle ?? targetAngle)) * ease;
+      state.pinch = (prevPinch ?? targetPinch) + (targetPinch - (prevPinch ?? targetPinch)) * ease;
+      state.position = (prevPosition ?? targetPosition) + (targetPosition - (prevPosition ?? targetPosition)) * ease;
+      state.opacity = (prevOpacity ?? targetOpacity) + (targetOpacity - (prevOpacity ?? targetOpacity)) * ease;
+
+      const shapeMoving =
+        !initialized ||
+        Math.abs(state.spread - prevSpread) > 1e-4 ||
+        Math.abs(state.taper - prevTaper) > 1e-4 ||
+        Math.abs(state.angle - prevAngle) > 1e-4 ||
+        Math.abs(state.pinch - prevPinch) > 1e-4 ||
+        Math.abs(state.position - prevPosition) > 1e-4 ||
+        Math.abs(state.opacity - prevOpacity) > 1e-4;
+
       const focusing = updateFocus(s, dt, reduced);
       state.surges = state.surges.filter(
         surge => state.clock - surge.at < SURGE_SECONDS + (s.count - 1) * SURGE_STAGGER
@@ -610,7 +647,10 @@ export default function WebThreads({
 
       const still = s.paused || reduced;
       const transient =
-        state.surges.length > 0 || (s.intro && !reduced && state.clock - state.introAt < introLength(s)) || focusing;
+        state.surges.length > 0 ||
+        (s.intro && !reduced && state.clock - state.introAt < introLength(s)) ||
+        focusing ||
+        shapeMoving;
       if (state.seen !== s || transient || !still) state.quiet = 0;
       else state.quiet += 1;
       state.seen = s;

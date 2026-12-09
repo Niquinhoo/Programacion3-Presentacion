@@ -57,6 +57,8 @@ export default function Phone({ progress, indices, step, vibrationTrigger }) {
   const screenMaterial = useRef();
   const clips = useClips();
   const playing = useRef(-1);
+  const prevT = useRef(null);
+  const scrollVel = useRef(0);
   const reducedMotion = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
   useFrame((state, dt) => {
@@ -66,6 +68,16 @@ export default function Phone({ progress, indices, step, vibrationTrigger }) {
     const elapsedTime = state.clock.elapsedTime;
     const float = reducedMotion ? 0 : Math.sin(elapsedTime * 1.2) * 0.05;
     const { x: px, y: py } = state.pointer;
+
+    const rawVel = prevT.current === null ? 0 : (t - prevT.current) / Math.max(dt, 1 / 120);
+    prevT.current = t;
+    scrollVel.current = THREE.MathUtils.damp(scrollVel.current, THREE.MathUtils.clamp(rawVel, -4, 4), 10, dt);
+
+    const frac = t - Math.floor(t);
+    const arc = Math.sin(Math.PI * frac);
+    const transY = reducedMotion ? 0 : arc * 0.14;
+    const transZ = reducedMotion ? 0 : -arc * 0.42;
+    const transRx = reducedMotion ? 0 : THREE.MathUtils.clamp(scrollVel.current * 0.14, -0.32, 0.32);
 
     const camWeight = weightAt(t, indices.camera);
 
@@ -99,11 +111,11 @@ export default function Phone({ progress, indices, step, vibrationTrigger }) {
       handJitterRz = Math.sin(elapsedTime * 4.5) * 0.012 * j;
     }
 
-    const damp = (from, to) => THREE.MathUtils.damp(from, to, 5, dt);
+    const damp = (from, to) => THREE.MathUtils.damp(from, to, 8, dt);
     g.position.x = damp(g.position.x, p.x) + shakeX + handJitterX;
-    g.position.y = damp(g.position.y, p.y + float) + shakeY + handJitterY;
-    g.position.z = damp(g.position.z, p.z);
-    g.rotation.x = damp(g.rotation.x, p.rx - py * 0.16);
+    g.position.y = damp(g.position.y, p.y + float + transY) + shakeY + handJitterY;
+    g.position.z = damp(g.position.z, p.z + transZ);
+    g.rotation.x = damp(g.rotation.x, p.rx - py * 0.16 + transRx);
     g.rotation.y = damp(g.rotation.y, p.ry + px * 0.28);
     g.rotation.z = damp(g.rotation.z, p.rz) + shakeZ + handJitterRz;
     g.scale.setScalar(damp(g.scale.x, p.s));

@@ -217,14 +217,13 @@ if (caps.focusMode?.includes('continuous'))
       { label: 'IA si duda', text: 'Si duda (< 80), el Worker aplica cuota y consulta IA. Siempre confirmás.' },
       { label: 'Cloudinary + Firestore', text: 'WebP al CDN (miniatura 1,5 KB); Firestore guarda solo datos y URL.' },
     ],
-    body: <p className="note">→ avanza el paso · app real en pantalla</p>,
+    body: <p className="note">↓ avanza el paso · app real en pantalla</p>,
   },
   {
     id: 'peticiones',
     side: 'left',
     kicker: 'Recorrido técnico · Red',
     title: 'Cómo viajan las peticiones',
-    quietThreads: true, // el diagrama ocupa la pantalla: los hilos no se abren acá
     // Cada paso elige un flujo de src/scene/requestFlows.js; el diagrama isométrico 3D lo anima salto por salto.
     steps: [
       { label: 'Detectar ticket (IA)', text: 'OCR local primero. Si duda (< 80), el Worker valida token RS256 + cuota y llama a IA (1,8 s).' },
@@ -232,7 +231,7 @@ if (caps.focusMode?.includes('continuous'))
       { label: 'Sin conexión', text: 'Sin red, datos en caché Firestore y foto en cola IndexedDB hasta volver online.' },
       { label: 'Borrar comprobante', text: 'El Worker verifica en Firestore (409 si sigue en uso) y firma el borrado SHA-1.' },
     ],
-    body: <p className="note">→ avanza el flujo · azul = pedido · celeste = respuesta</p>,
+    body: <p className="note">↓ avanza el flujo · azul = pedido · celeste = respuesta</p>,
   },
   {
     id: 'arquitectura',

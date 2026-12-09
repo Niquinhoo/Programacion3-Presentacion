@@ -135,10 +135,10 @@ export function PresenterWindow() {
             Reiniciar
           </button>
           <button type="button" className="hud-btn" onClick={() => sendNav(-1)}>
-            ← Anterior
+            ↑ Anterior
           </button>
           <button type="button" className="hud-btn" onClick={() => sendNav(1)}>
-            Siguiente →
+            Siguiente ↓
           </button>
         </div>
       </div>

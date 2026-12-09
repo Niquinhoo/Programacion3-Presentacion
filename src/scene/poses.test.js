@@ -25,3 +25,16 @@ test('weightAt cae a 0 a una diapositiva de distancia', () => {
   assert.equal(weightAt(3.5, 3), 0.5);
   assert.equal(weightAt(5, 3), 0);
 });
+
+test('cada cruce de lado produce un giro completo mostrando el dorso', () => {
+  for (let i = 0; i < PHONE_POSES.length - 1; i++) {
+    const a = PHONE_POSES[i];
+    const b = PHONE_POSES[i + 1];
+    if (Math.abs(a.x) > 1 && Math.abs(b.x) > 1 && Math.sign(a.x) !== Math.sign(b.x)) {
+      assert.ok(
+        Math.abs(b.ry - a.ry) >= Math.PI * 1.5,
+        `cruce ${i} -> ${i + 1}: giro insuficiente (${a.ry} -> ${b.ry})`,
+      );
+    }
+  }
+});

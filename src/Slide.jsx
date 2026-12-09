@@ -82,10 +82,10 @@ export default function Slide({ slide, index, step, onStep, onVibrate }) {
   const safeStep = clampStep(step, slide.steps?.length ?? 0);
   const activeStep = slide.steps?.[safeStep];
 
-  // Cambio de paso: el texto entra de costado, como el carril.
+  // Cambio de paso: el texto entra desde abajo, acompañando el flujo vertical.
   useEffect(() => {
     if (!slide.steps?.length || !detail.current || reducedMotion()) return;
-    animate(detail.current, { opacity: [0, 1], translateX: [24, 0], duration: 450, ease: 'outExpo' });
+    animate(detail.current, { opacity: [0, 1], translateY: [18, 0], duration: 450, ease: 'outExpo' });
   }, [slide.steps, safeStep]);
 
   const activeVib = slide.vibrationPatterns?.[vibIndex];
