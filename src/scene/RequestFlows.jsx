@@ -4,6 +4,7 @@ import { Billboard, Line, RoundedBox, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { weightAt } from './poses.js';
 import { FLOWS, NODES, ZONES, hopAt } from './requestFlows.js';
+import { clampStep } from '../stepper.js';
 
 const BLUE = '#0057FF';
 const SKY = '#6AA8FF';
@@ -39,7 +40,7 @@ export default function RequestFlows({ progress, index, flow }) {
   const [hop, setHop] = useState(-1);
   const reducedMotion = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
-  const current = FLOWS[Math.min(flow, FLOWS.length - 1)];
+  const current = FLOWS[clampStep(flow, FLOWS.length)];
   const involved = useMemo(() => new Set(current.hops.flatMap((h) => [h.from, h.to])), [current]);
   const edges = useMemo(() => {
     const seen = new Map();

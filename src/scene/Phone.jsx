@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { PHONE_POSES, poseAt, weightAt } from './poses.js';
 import { isVibratingAt, patternDuration } from './vibration.js';
 import { scanStateAt } from './cameraScan.js';
+import { clampStep } from '../stepper.js';
 import IPhoneModel, { FINISHES } from './IPhoneModel.jsx';
 import HandGrip from './HandGrip.jsx';
 import { drawFallbackScreen, useCanvasTexture } from './screens.js';
@@ -110,7 +111,7 @@ export default function Phone({ progress, indices, step, vibrationTrigger }) {
     // Siempre se reproduce video real de la PWA: pasos (1..5), cámara real (6) o recorrida general (0).
     const want =
       Math.abs(t - indices.flow) < 0.5
-        ? 1 + step.current
+        ? 1 + clampStep(step.current, 5)
         : Math.abs(t - indices.camera) < 0.5
           ? 6
           : 0;

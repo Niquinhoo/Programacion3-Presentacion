@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, stagger } from 'animejs';
 import { patternDuration } from './scene/vibration.js';
+import { clampStep } from './stepper.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -78,11 +79,14 @@ export default function Slide({ slide, index, step, onStep, onVibrate }) {
     return () => io.disconnect();
   }, []);
 
+  const safeStep = clampStep(step, slide.steps?.length ?? 0);
+  const activeStep = slide.steps?.[safeStep];
+
   // Cambio de paso: el texto entra de costado, como el carril.
   useEffect(() => {
-    if (!slide.steps || reducedMotion()) return;
+    if (!slide.steps?.length || !detail.current || reducedMotion()) return;
     animate(detail.current, { opacity: [0, 1], translateX: [24, 0], duration: 450, ease: 'outExpo' });
-  }, [slide.steps, step]);
+  }, [slide.steps, safeStep]);
 
   const activeVib = slide.vibrationPatterns?.[vibIndex];
   const vibBars = activeVib ? buildPulseBars(activeVib.pattern) : [];
@@ -119,7 +123,7 @@ export default function Slide({ slide, index, step, onStep, onVibrate }) {
       <div className="copy">
         <span className="kicker reveal">{slide.kicker}</span>
         <h1 className="reveal">{slide.title}</h1>
-        {slide.steps && (
+        {slide.steps?.length > 0 && activeStep && (
           <>
             <div className="steps" role="tablist" aria-label="Pasos">
               {slide.steps.map((s, i) => (
@@ -127,15 +131,15 @@ export default function Slide({ slide, index, step, onStep, onVibrate }) {
                   key={s.label}
                   type="button"
                   role="tab"
-                  aria-selected={i === step}
-                  className={`step reveal${i === step ? ' active' : ''}`}
+                  aria-selected={i === safeStep}
+                  className={`step reveal${i === safeStep ? ' active' : ''}`}
                   onClick={() => onStep(i)}
                 >
                   {i + 1}. {s.label}
                 </button>
               ))}
             </div>
-            <p ref={detail} className="step-detail" aria-live="polite">{slide.steps[step].text}</p>
+            <p ref={detail} className="step-detail" aria-live="polite">{activeStep.text}</p>
           </>
         )}
         {slide.codeTabs && activeCode && (

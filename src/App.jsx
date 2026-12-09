@@ -59,8 +59,9 @@ function Deck() {
       el.scrollLeft += e.deltaY;
     };
     const onScroll = () => {
+      if (!el.clientWidth) return;
       progress.current = el.scrollLeft / el.clientWidth;
-      const rounded = Math.round(progress.current);
+      const rounded = Math.min(Math.max(Math.round(progress.current), 0), SLIDES.length - 1);
       // Cada diapositiva con pasos arranca en el primero.
       if (rounded !== currentRef.current) showStep(0);
       currentRef.current = rounded;
@@ -168,7 +169,7 @@ function Deck() {
         pulseOnClick={false}
       />
       <Suspense fallback={null}>
-        <Stage progress={progress} step={step} stepView={stepView} indices={INDICES} vibrationTrigger={vibrationTrigger} />
+        <Stage progress={progress} step={step} stepView={current === INDICES.requests ? stepView : 0} indices={INDICES} vibrationTrigger={vibrationTrigger} />
       </Suspense>
       <main ref={track} className="track">
         {SLIDES.map((s, i) => (
@@ -176,7 +177,7 @@ function Deck() {
             key={s.id}
             slide={s}
             index={i}
-            step={stepView}
+            step={i === current ? stepView : 0}
             onStep={showStep}
             onVibrate={handleVibrate}
           />
