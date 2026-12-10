@@ -6,18 +6,18 @@ export const SLIDES = [
   {
     id: 'portada',
     side: 'left',
-    kicker: 'Programación III · UNViMe · Sprints 1 a 4',
+    kicker: 'Programación III · UNViMe · El desafío',
     title: 'ExpenseTracker',
     body: (
       <>
         <p>
-          PWA de gastos en ARS: cámara guiada, OCR + IA, comprobantes WebP y respuesta háptica.
+          Anotar gastos: un problema que todos conocen, para que la atención vaya a la tecnología.
         </p>
         <div className="metrics">
-          <div className="metric"><strong>4 sprints</strong><span>STP1 → STP4</span></div>
-          <div className="metric"><strong>53 commits</strong><span>24 en STP4</span></div>
-          <div className="metric"><strong>76 tests</strong><span>unitarios PWA</span></div>
-          <div className="metric"><strong>Cloudflare</strong><span>Worker + HTTPS</span></div>
+          <div className="metric"><strong>4 sprints</strong><span>una capa nueva en cada uno</span></div>
+          <div className="metric"><strong>2 plataformas</strong><span>React Native y PWA</span></div>
+          <div className="metric"><strong>1 decisión</strong><span>tomada con evidencia</span></div>
+          <div className="metric"><strong>1 URL</strong><span>para probarla</span></div>
         </div>
       </>
     ),
@@ -25,30 +25,70 @@ export const SLIDES = [
   {
     id: 'evolucion',
     side: 'right',
-    kicker: 'Recorrido · STP1 → STP4',
-    title: 'De prototipo a PWA completa',
+    kicker: 'Sprints · Curva de aprendizaje',
+    title: 'Una capa nueva por sprint',
     body: (
       <>
         <div className="timeline">
           <div className="sprint-row">
-            <span className="sprint-tag">STP1 · 13</span>
-            <p><b>Expo / React Native</b> — UI base en memoria.</p>
+            <span className="sprint-tag">STP1</span>
+            <p><b>Componentes</b> — Expo / React Native, en el celular sin compilar.</p>
           </div>
           <div className="sprint-row">
-            <span className="sprint-tag">STP2 · +8</span>
-            <p><b>PWA React + Vite + D1</b> — Offline · Lighthouse <b>100/100</b>.</p>
+            <span className="sprint-tag">STP2</span>
+            <p><b>La web</b> — la misma app en React + Vite como PWA.</p>
           </div>
           <div className="sprint-row">
-            <span className="sprint-tag">STP3 · +8</span>
-            <p><b>Context + Firestore</b> — Tiempo real + caché IndexedDB.</p>
+            <span className="sprint-tag">STP3</span>
+            <p><b>Datos</b> — Context + Firestore en las dos apps.</p>
           </div>
           <div className="sprint-row">
-            <span className="sprint-tag">STP4 · +24</span>
-            <p><b>Solo PWA</b> — Cámara guiada, OCR + IA, Cloudinary y hápticos.</p>
+            <span className="sprint-tag">STP4</span>
+            <p><b>Dispositivo</b> — cámara, nube y sensor en un solo proyecto.</p>
           </div>
         </div>
         <p className="note">
-          En <b>STP4</b> retiramos Expo (<b>−13.918 líneas</b>) para sostener una sola base.
+          Cada sprint termina con algo que <b>funciona y se publica</b>: entregar, corregir, ajustar.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'herramientas',
+    side: 'right',
+    kicker: 'Las herramientas',
+    title: 'Expo y Vite no son lo mismo',
+    body: (
+      <>
+        <div className="versus-head">
+          <span className="versus-pill pwa">Vite + React</span>
+          <span className="versus-pill native">Expo + React Native</span>
+        </div>
+        <div className="versus-grid">
+          <div className="versus-row">
+            <span className="versus-topic">Qué es</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Herramienta de build</div>
+              <div className="versus-cell native">Plataforma completa</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Qué entrega</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Archivos estáticos para un servidor</div>
+              <div className="versus-cell native">Un binario por sistema (o Expo Go)</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Qué esconde</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Casi nada: la web ya es la plataforma</div>
+              <div className="versus-cell native">Xcode, Android Studio, firmas y módulos nativos</div>
+            </div>
+          </div>
+        </div>
+        <p className="note">
+          Vite resuelve un problema chico porque la web ya está resuelta; Expo, uno grande.
         </p>
       </>
     ),
@@ -56,46 +96,46 @@ export const SLIDES = [
   {
     id: 'react-vs-rn',
     side: 'center',
-    kicker: 'Qué podés hacer con cada uno',
-    title: 'React PWA vs React Native',
+    kicker: 'Mismo modelo, distinto destino',
+    title: 'React vs React Native',
     body: (
       <>
         <div className="versus-head">
-          <span className="versus-pill pwa">← React PWA (web)</span>
-          <span className="versus-pill native">React Native (nativo) →</span>
+          <span className="versus-pill pwa">← React (web)</span>
+          <span className="versus-pill native">React Native →</span>
         </div>
         <div className="versus-grid">
           <div className="versus-row">
-            <span className="versus-topic">Distribución</span>
+            <span className="versus-topic">Qué dibuja</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">URL directa, sin tiendas</div>
-              <div className="versus-cell native">App Store / Play Store</div>
+              <div className="versus-cell pwa"><span className="pill-mono">div</span> · <span className="pill-mono">p</span> → HTML</div>
+              <div className="versus-cell native"><span className="pill-mono">View</span> · <span className="pill-mono">Text</span> → vistas nativas</div>
             </div>
           </div>
           <div className="versus-row">
-            <span className="versus-topic">Actualizaciones</span>
+            <span className="versus-topic">Estilos</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Al instante al abrir la URL</div>
-              <div className="versus-cell native">Binario, revisión o envío OTA</div>
+              <div className="versus-cell pwa">CSS, con cascada</div>
+              <div className="versus-cell native">Objetos de estilo, sin cascada</div>
             </div>
           </div>
           <div className="versus-row">
-            <span className="versus-topic">Hardware y sensores</span>
+            <span className="versus-topic">Navegación</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Cámara, GPS · iOS limitado</div>
-              <div className="versus-cell native">Acceso total: hápticos, BT, NFC</div>
+              <div className="versus-cell pwa">URL e historial</div>
+              <div className="versus-cell native">Pilas de pantallas</div>
             </div>
           </div>
           <div className="versus-row">
-            <span className="versus-topic">Alcance ideal</span>
+            <span className="versus-topic">Arquitectura</span>
             <div className="versus-cols">
-              <div className="versus-cell pwa">Gestión de datos multiplataforma</div>
-              <div className="versus-cell native">Gráficos intensivos o 2° plano</div>
+              <div className="versus-cell pwa">Navegador, API y base, separados</div>
+              <div className="versus-cell native">Todo dentro de un binario</div>
             </div>
           </div>
         </div>
         <p className="note">
-          Mismo React, distinto alcance: URL directa y control de cámara definieron la PWA.
+          <b>Learn once, write anywhere:</b> la sintaxis cambia porque cambia el destino.
         </p>
       </>
     ),
@@ -104,32 +144,71 @@ export const SLIDES = [
     id: 'por-que-pwa',
     side: 'right',
     kicker: 'La Web como Plataforma Abierta',
-    title: 'Los 3 pilares de la PWA',
+    title: 'Una web que se comporta como app',
     body: (
       <>
         <div className="pillars">
           <div className="pillar">
             <span className="pillar-num">01</span>
             <div>
-              <h3>Web App Manifest</h3>
-              <p>Instalable en modo <span className="pill-mono">standalone</span> directo desde una URL.</p>
+              <h3>Se instala</h3>
+              <p>Manifest: ícono propio y pantalla completa, sin barra del navegador.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">02</span>
             <div>
-              <h3>Service Worker + HTTPS</h3>
-              <p>Proxy offline-first; <span className="pill-mono">applyWhenIdle()</span> actualiza solo en reposo.</p>
+              <h3>Funciona sin red</h3>
+              <p>Service Worker: guarda la app y se actualiza sola, bajo HTTPS.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">03</span>
             <div>
-              <h3>APIs Web + Mejora Progresiva</h3>
-              <p>Cámara, IndexedDB y vibración: degrada sin romperse si falta soporte.</p>
+              <h3>Usa el dispositivo</h3>
+              <p>Cámara, almacenamiento y sensores, con mejora progresiva.</p>
             </div>
           </div>
         </div>
+        <p className="note">
+          En la universidad: <b>una URL para corregir</b>, deploy en cada push, sin tiendas ni firmas.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'cuando-expo',
+    side: 'left',
+    kicker: 'Si fuera un producto',
+    title: '¿Cuándo conviene Expo?',
+    body: (
+      <>
+        <div className="pillars">
+          <div className="pillar">
+            <span className="pillar-num">01</span>
+            <div>
+              <h3>Distribución</h3>
+              <p>Compila, firma, sube a las tiendas y actualiza por aire (OTA).</p>
+            </div>
+          </div>
+          <div className="pillar">
+            <span className="pillar-num">02</span>
+            <div>
+              <h3>Mantenimiento</h3>
+              <p>Cada SDK acompaña los cambios de iOS y Android.</p>
+            </div>
+          </div>
+          <div className="pillar">
+            <span className="pillar-num">03</span>
+            <div>
+              <h3>Rendimiento y hardware</h3>
+              <p>Vistas nativas, hápticos, segundo plano y notificaciones en iPhone.</p>
+            </div>
+          </div>
+        </div>
+        <p className="note">
+          En la PWA, los límites se resuelven con ingenio. En un producto, <b>ese ingenio es costo</b>.
+        </p>
       </>
     ),
   },
@@ -188,18 +267,18 @@ if (caps.focusMode?.includes('continuous'))
     id: 'red-neuronal',
     side: 'left',
     kicker: 'Cómo lee el ticket',
-    title: 'OCR local y respaldo con IA',
+    title: 'Primero el teléfono, después la nube',
     body: (
       <>
         <ol>
-          <li><b>OCR local (LSTM):</b> Tesseract.js + umbral de Bradley, gratis y sin red.</li>
-          <li><b>Respaldo IA:</b> solo si la confianza baja de <b>80</b> o falta el total (<span className="pill-mono">clairic-flash</span>).</li>
-          <li><b>Optimización:</b> agrupar en <b>2 pasadas</b> bajó de 39,2 a <b>20,4 neuronas</b> por ticket.</li>
+          <li><b>Lee el teléfono:</b> Tesseract, gratis y sin internet.</li>
+          <li><b>IA solo si duda:</b> confianza menor a <b>80</b>, siempre a través del Worker.</li>
+          <li><b>La persona confirma:</b> nunca se guarda a ciegas.</li>
         </ol>
         <div className="metrics">
-          <div className="metric"><strong>OCR 65 → 1,8 s</strong><span>respuesta Worker</span></div>
-          <div className="metric"><strong>1.725 tokens</strong><span>~16 neuronas</span></div>
-          <div className="metric"><strong>~490 / día</strong><span>gratis · tope US$ 0,50</span></div>
+          <div className="metric"><strong>~490 / día</strong><span>lecturas gratis</span></div>
+          <div className="metric"><strong>US$ 0,50</strong><span>tope mensual</span></div>
+          <div className="metric"><strong>1,8 s</strong><span>respuesta de la IA</span></div>
         </div>
       </>
     ),
@@ -211,11 +290,11 @@ if (caps.focusMode?.includes('continuous'))
     title: 'Escanear un comprobante',
     // Cada paso tiene su clip en public/clips/escaner-0N.mp4 (hyperframes/compositions/paso-N.html).
     steps: [
-      { label: 'Cámara guiada', text: 'Evalúa luz, reflejo, nitidez y quietud cada 200 ms; dispara sola a los 0,9 s.' },
-      { label: 'Optimizar a WebP', text: 'Redimensiona en <canvas> a WebP 0,6 sin librerías: 64 → 21 KB (−67 %).' },
-      { label: 'OCR local (LSTM)', text: 'Umbral de Bradley + Tesseract en el teléfono, sin red (confianza 90/100).' },
-      { label: 'IA si duda', text: 'Si duda (< 80), el Worker aplica cuota y consulta IA. Siempre confirmás.' },
-      { label: 'Cloudinary + Firestore', text: 'WebP al CDN (miniatura 1,5 KB); Firestore guarda solo datos y URL.' },
+      { label: 'Cámara guiada', text: 'Mide luz, reflejo, nitidez y quietud; dispara sola cuando todo está en verde.' },
+      { label: 'Optimizar a WebP', text: 'Achica la foto en el teléfono antes de subirla: 64 → 21 KB.' },
+      { label: 'OCR local (LSTM)', text: 'El teléfono lee el ticket sin internet y completa los campos.' },
+      { label: 'IA si duda', text: 'Si la lectura duda, ayuda la IA; si falla la red, queda para revisar.' },
+      { label: 'Cloudinary + Firestore', text: 'La imagen va a Cloudinary; Firestore guarda los datos y el enlace.' },
     ],
     body: <p className="note">↓ avanza el paso · app real en pantalla</p>,
   },
@@ -226,43 +305,91 @@ if (caps.focusMode?.includes('continuous'))
     title: 'Cómo viajan las peticiones',
     // Cada paso elige un flujo de src/scene/requestFlows.js; el diagrama isométrico 3D lo anima salto por salto.
     steps: [
-      { label: 'Detectar ticket (IA)', text: 'OCR local primero. Si duda (< 80), el Worker valida token RS256 + cuota y llama a IA (1,8 s).' },
-      { label: 'Guardar gasto', text: 'WebP directo a Cloudinary (unsigned). setDoc escribe en caché local: UI instantánea.' },
-      { label: 'Sin conexión', text: 'Sin red, datos en caché Firestore y foto en cola IndexedDB hasta volver online.' },
-      { label: 'Borrar comprobante', text: 'El Worker verifica en Firestore (409 si sigue en uso) y firma el borrado SHA-1.' },
+      { label: 'Detectar ticket (IA)', text: 'Cuesta dinero: pasa por el Worker, que verifica quién pide y cuánto lleva gastado.' },
+      { label: 'Guardar gasto', text: 'Sin servidor propio: la foto va directo a Cloudinary y el gasto aparece al instante.' },
+      { label: 'Sin conexión', text: 'El gasto queda en el teléfono y la foto espera en una cola hasta volver internet.' },
+      { label: 'Borrar comprobante', text: 'Necesita una clave secreta: la firma el Worker, nunca el navegador.' },
     ],
-    body: <p className="note">↓ avanza el flujo · azul = pedido · celeste = respuesta</p>,
+    body: <p className="note">↓ avanza el flujo · azul = pedido · celeste = respuesta · todo lo que llega al navegador es público</p>,
   },
   {
     id: 'arquitectura',
     side: 'right',
-    kicker: 'Arquitectura, Offline y Seguridad',
-    title: 'Capas limpias y borde seguro',
+    kicker: 'Backend as a Service',
+    title: 'Por qué Firebase y Cloudinary',
     body: (
       <>
         <div className="pillars">
           <div className="pillar">
             <span className="pillar-num">01</span>
             <div>
-              <h3>3 capas desacopladas</h3>
-              <p>Pantallas → Hooks / <span className="pill-mono">ExpensesContext</span> → Servicios aislados.</p>
+              <h3>Firebase</h3>
+              <p>Base, tiempo real y modo sin conexión, sin escribir un servidor.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">02</span>
             <div>
-              <h3>Offline-first doble</h3>
-              <p>Caché documental de Firestore + cola persistente de fotos en IndexedDB.</p>
+              <h3>Cloudinary</h3>
+              <p>Imágenes en un CDN, con miniaturas pedidas por URL.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">03</span>
             <div>
-              <h3>Borde seguro</h3>
-              <p>Cuotas, validación y firmas en el Worker — cero secretos en <span className="pill-mono">VITE_*</span>.</p>
+              <h3>Un Worker mínimo</h3>
+              <p>Solo lo que necesita un secreto o cuesta dinero.</p>
             </div>
           </div>
         </div>
+        <p className="note">
+          Ideal para un proyecto cerrado: gratis y sin servidores. El límite: <b>costo por lectura</b> y dependencia del proveedor.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'escalar',
+    side: 'left',
+    kicker: 'Si tuviera que crecer',
+    title: 'Cómo escalaría',
+    body: (
+      <>
+        <div className="versus-head">
+          <span className="versus-pill pwa">Hoy (BaaS)</span>
+          <span className="versus-pill native">A escala (AWS · Cloudflare)</span>
+        </div>
+        <div className="versus-grid">
+          <div className="versus-row">
+            <span className="versus-topic">Datos</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Firestore (documentos)</div>
+              <div className="versus-cell native">PostgreSQL gestionado: relaciones, índices, backups</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Sesiones</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Usuario anónimo de Firebase</div>
+              <div className="versus-cell native">Login + sesión en servidor con cookie segura</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Imágenes</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Cloudinary</div>
+              <div className="versus-cell native">S3 o R2 con enlaces firmados + CDN</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Backend</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">2 rutas en un Worker</div>
+              <div className="versus-cell native">API propia + colas para OCR e IA</div>
+            </div>
+          </div>
+        </div>
+        <p className="note">Más trabajo y costo fijo, pero el costo crece predecible y los datos son nuestros.</p>
       </>
     ),
   },
@@ -274,7 +401,7 @@ if (caps.focusMode?.includes('continuous'))
     vibrationPatterns: VIBRATION_LIST,
     body: (
       <p className="note">
-        <b>14 patrones + 6 de laboratorio</b> con un único listener <span className="pill-mono">data-vibration</span> · degrada en Safari iOS.
+        Confirmar sin mirar la pantalla · un único punto decide cómo vibrar · en iPhone se deshabilita con aviso.
       </p>
     ),
   },
@@ -286,7 +413,7 @@ if (caps.focusMode?.includes('continuous'))
     body: (
       <>
         <p className="note">
-          «Para gestión de datos, distribuir por URL y controlar la cámara hizo de la PWA la mejor decisión.»
+          «No hay una tecnología superior: para gestión de datos en la universidad, la PWA; para un producto, Expo e infraestructura propia.»
         </p>
         <div className="qr-card">
           <QrCode />

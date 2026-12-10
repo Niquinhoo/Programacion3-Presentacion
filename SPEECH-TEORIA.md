@@ -271,19 +271,21 @@ en el último sprint, nos quedamos solo con la PWA.»
 
 ---
 
-## Cómo encaja con el deck actual
+## Cómo encaja con el deck actual (14 diapositivas)
 
-| Bloque teórico | Diapositiva actual en `SPEECH.md` | Sugerencia |
-| --- | --- | --- |
-| 1 · Mapa de alternativas | — | Nueva diapositiva antes de «Comparativa» (tabla de cuatro columnas) |
-| 2 · React y React Native | 03 · Comparativa | Reforzar con «qué se dibuja al final» (`div` vs `View`) |
-| 3 · Evolución de RN | — | Opcional; puede ir como nota o cortarse |
-| 4 · Ventajas y desventajas | 03 · Comparativa | Cerrar la comparativa con el criterio «gestión de datos → PWA» |
-| 5 · Pilares y mejora progresiva | 04 · Plataforma | Ya existe; sumar el ciclo de vida del Service Worker |
-| 6 · Permisos y cámara | 05 · Captura | Ya existe; usar «¿solo una foto o controlar la captura?» como título |
-| 7 · Almacenamiento en la nube | 07 · Demo, paso 5 | Puede volverse una diapositiva propia antes de la demo |
-| 8 · Offline first y servidor | 08 · Red / 09 · Arquitectura | Darle el marco teórico a «el secreto nunca llega al navegador» |
-| 9 · Conclusión | 11 · Cierre | Ya existe; sumar la comparación pieza por pieza |
+Este borrador ya se aplicó en `SPEECH.md` y `src/speech.js`. Dónde quedó cada bloque:
+
+| Bloque teórico | Diapositiva en `SPEECH.md` |
+| --- | --- |
+| 1 · Mapa de alternativas | 01 · El desafío (gestión de datos) y respuestas del tribunal |
+| 2 · React y React Native | 03 · Expo y Vite no son lo mismo · 04 · React vs React Native |
+| 3 · Evolución de RN | Fuera del guion oral; queda para preguntas |
+| 4 · Ventajas y desventajas | 05 · Una web que se comporta como app · 06 · ¿Cuándo conviene Expo? |
+| 5 · Pilares y mejora progresiva | 05 · Una web que se comporta como app |
+| 6 · Permisos y cámara | 07 · Cámara guiada y permisos |
+| 7 · Almacenamiento en la nube | 09 · Paso a paso (paso 5) · 11 · Por qué Firebase y Cloudinary |
+| 8 · Offline first y servidor | 10 · Cómo viajan las peticiones · 11 · Por qué Firebase y Cloudinary |
+| 9 · Conclusión | 13 · Vibración (límite en iPhone) · 14 · Cierre |
 
 ## Bibliografía para citar en la diapositiva final
 
