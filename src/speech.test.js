@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SLIDE_IDS, SPEECH } from './speech.js';
 
-test('SPEECH cubre las 14 diapositivas con texto, teoría y duración', () => {
-  assert.equal(SLIDE_IDS.length, 14);
+test('SPEECH cubre las 17 diapositivas con texto, teoría y duración', () => {
+  assert.equal(SLIDE_IDS.length, 17);
   for (const id of SLIDE_IDS) {
     const entry = SPEECH[id];
     assert.ok(entry, `Falta guion para ${id}`);

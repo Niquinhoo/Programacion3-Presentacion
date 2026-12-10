@@ -13,10 +13,13 @@ export const PHONE_POSES = [
   { x: 2.6, y: -1.7, z: 0.6, rx: -1.3, ry: -0.15 - 3 * TURN, rz: 0, s: 0.65 },       // 7 red-neuronal (copy left, acostado)
   { x: 3.0, y: -0.05, z: 0.6, rx: 0.03, ry: -0.18 - 3 * TURN, rz: 0, s: 1.1 },        // 8 flujo (copy left, primer plano clips)
   { x: 0.2, y: -1.25, z: 1.6, rx: 0.1, ry: -0.6 - 3 * TURN, rz: 0.03, s: 0.42 },     // 9 peticiones (origen del diagrama isométrico)
-  { x: -2.8, y: 0, z: 0.1, rx: 0.06, ry: 0.40 - 4 * TURN, rz: -0.04, s: 0.98 },       // 10 arquitectura (copy right)
-  { x: 2.8, y: -0.02, z: 0.35, rx: 0.05, ry: -0.30 - 5 * TURN, rz: 0.02, s: 1.02 },   // 11 escalar (copy left)
-  { x: 2.85, y: -0.02, z: 0.45, rx: 0.04, ry: -0.22 - 5 * TURN, rz: 0, s: 1.06 },     // 12 vibracion (copy left, frente claro)
-  { x: 2.8, y: 0, z: 0.5, rx: 0.05, ry: -0.35 - 6 * TURN, rz: 0.02, s: 1.05 },        // 13 cierre (copy left, giro final)
+  { x: -2.8, y: 0, z: 0.1, rx: 0.06, ry: 0.40 - 4 * TURN, rz: -0.04, s: 0.98 },       // 10 baas (copy right)
+  { x: 2.8, y: -0.02, z: 0.3, rx: 0.05, ry: -0.32 - 5 * TURN, rz: 0.03, s: 1.0 },     // 11 por-que-cloudinary (copy left)
+  { x: 2.95, y: -0.04, z: 0.4, rx: 0.05, ry: -0.24 - 5 * TURN, rz: 0.02, s: 0.98 },   // 12 llamadas-api (copy left, código)
+  { x: 0.4, y: -4.7, z: -0.6, rx: 0.5, ry: -0.6 - 5 * TURN, rz: 0.1, s: 0.6 },        // 13 aliados (se esconde abajo: escena de logos)
+  { x: 0, y: -4.9, z: -0.8, rx: 0.5, ry: -0.6 - 5 * TURN, rz: 0.1, s: 0.6 },          // 14 escalar (escondido: logos a los dos lados)
+  { x: 2.85, y: -0.02, z: 0.45, rx: 0.04, ry: -0.22 - 6 * TURN, rz: 0, s: 1.06 },     // 15 vibracion (sube girando)
+  { x: 2.8, y: 0, z: 0.5, rx: 0.05, ry: -0.35 - 7 * TURN, rz: 0.02, s: 1.05 },        // 16 cierre (copy left, giro final)
 ];
 
 const smooth = (t) => t * t * (3 - 2 * t);

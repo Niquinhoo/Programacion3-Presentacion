@@ -11,7 +11,10 @@ export const SLIDE_IDS = [
   'red-neuronal',
   'flujo',
   'peticiones',
-  'arquitectura',
+  'baas',
+  'por-que-cloudinary',
+  'llamadas-api',
+  'aliados',
   'escalar',
   'vibracion',
   'cierre',
@@ -55,14 +58,15 @@ export const SPEECH = {
   },
   'react-vs-rn': {
     title: 'React vs React Native: mismo modelo, distinto destino',
-    durationSec: 65,
+    durationSec: 75,
     theory: [
       'Learn once, write anywhere (React Native)',
+      'Mismo núcleo, distinto renderizador: react-dom vs Fabric (Hermes, JSI, Yoga)',
       'Qué se dibuja al final: DOM vs vistas nativas',
       'Arquitectura web en capas vs binario autocontenido',
     ],
     speech:
-      'Con eso claro: React y React Native comparten el modelo —componentes, props, estado y hooks—, pero no el destino. React dibuja elementos HTML en el navegador; React Native dibuja vistas nativas del sistema. Por eso la sintaxis es tan distinta: en React Native no hay HTML. Un div pasa a ser un View, un párrafo pasa a ser un Text, el CSS pasa a ser objetos de estilo sin cascada, y la URL pasa a ser una pila de pantallas. Meta lo resume como «aprendé una vez, escribí en cualquier lado», que no es lo mismo que «escribí una vez». Para una carrera, esto pesa. La sintaxis de React es HTML, CSS y HTTP, lo mismo que vemos en el resto del plan, y la arquitectura queda a la vista: el navegador, una API y una base de datos, cada uno por separado. React Native tiende a lo monolítico: interfaz, lógica y módulos nativos viajan juntos dentro de un mismo binario. Es más potente, pero más difícil de ver por dentro.',
+      'Con eso claro: React y React Native comparten el núcleo —componentes, props, estado, hooks y el algoritmo que calcula qué cambió—, pero no el renderizador. Esa es la diferencia de fondo. En la web, react-dom traduce cada componente a elementos del DOM, y el navegador los estiliza y los dibuja con su propio motor. En React Native no hay navegador: el JavaScript corre en Hermes, un motor hecho para móviles, y a través de JSI el renderizador Fabric le pide al sistema operativo vistas reales: un View termina siendo un UIView en iOS o un android.view.View en Android. Por eso cambia la sintaxis: sin DOM no hay div ni p, sino View y Text; sin motor de CSS no hay cascada, sino objetos de estilo con Flexbox, que calcula una biblioteca llamada Yoga; y sin URL, la navegación es una pila de pantallas. Meta lo resume como «aprendé una vez, escribí en cualquier lado», que no es lo mismo que «escribí una vez». Para una carrera, esto pesa: React se apoya en HTML, CSS y HTTP, lo mismo que el resto del plan, y la arquitectura queda a la vista: navegador, API y base de datos, cada uno por separado. React Native empaqueta interfaz, lógica y módulos nativos en un mismo binario: más potente, pero más difícil de ver por dentro.',
     cue: 'Señalar el teléfono izquierdo (cajas div, barra del navegador) y luego el derecho (View, app nativa).',
   },
   'por-que-pwa': {
@@ -202,29 +206,64 @@ export const SPEECH = {
       },
     ],
   },
-  arquitectura: {
-    title: 'Por qué Firebase y Cloudinary',
-    durationSec: 55,
+  baas: {
+    title: 'BaaS vs backend tradicional',
+    durationSec: 60,
     theory: [
       'Backend as a Service (Offline First con Cloud Firestore)',
-      'Almacenamiento en la nube: imágenes fuera de la base de datos',
-      'Servidor intermedio solo para secretos y costos',
+      'Arquitectura en capas: cliente, servidor intermedio y servicios',
+      'Todo lo que llega al navegador es público',
     ],
     speech:
-      '¿Por qué Firebase y Cloudinary? Porque son servicios listos para usar, lo que la cátedra llama Backend as a Service. Firebase nos dio base de datos, sincronización en tiempo real y modo sin conexión sin escribir un servidor. Cloudinary nos dio almacenamiento de imágenes en un CDN, con miniaturas que se piden por URL. Y nuestro Worker quedó mínimo: solo hace lo que necesita un secreto o cuesta dinero. Para un proyecto cerrado, con pocos usuarios y un cuatrimestre de plazo, es la combinación ideal: plan gratuito, cero servidores que operar y toda la energía puesta en la app. La contracara aparece al crecer: Firestore cobra por cada lectura, sus consultas son limitadas comparadas con SQL, y salir de un proveedor así cuesta caro.',
-    cue: 'Señalar los 3 bloques; terminar en la nota sobre los límites.',
+      'Pasemos a la infraestructura. En un backend tradicional, nosotros escribimos el servidor: las rutas, las validaciones, las consultas a la base, los permisos y el despliegue. Un Backend as a Service invierte eso: el proveedor ya tiene el servidor, y la app le habla directo con un SDK o una API. La seguridad deja de ser código y pasa a ser reglas declarativas: en ExpenseTracker, las reglas de Firestore validan cada gasto —el título, el monto, la categoría y que el comprobante sea una URL de Cloudinary—. El escalado, las réplicas y los backups los opera el proveedor. ¿El precio? Es gratis al empezar, pero se paga por operación y quedamos atados a su modelo de datos. Y hay cosas que un BaaS no puede hacer desde el navegador: guardar un secreto o controlar un gasto. Para eso dejamos un Worker mínimo, con solo dos rutas.',
+    cue: 'Recorrer las cuatro filas de la tabla; cerrar en la nota del Worker mínimo.',
+  },
+  'por-que-cloudinary': {
+    title: '¿Por qué Cloudinary?',
+    durationSec: 55,
+    theory: [
+      'Almacenamiento en la nube: archivos fuera de la base de datos',
+      'Transformaciones por URL y CDN',
+      'Subida unsigned: sin secretos en el cliente',
+    ],
+    speech:
+      '¿Por qué Cloudinary y no otro servicio para las imágenes? Tres razones. Primero, sube directo desde el navegador con un upload preset unsigned: no hace falta un servidor propio y el API Secret nunca sale de nuestro Worker. Segundo, transforma por URL: si agregamos c_fill, w_144, h_144 y f_webp a la dirección, Cloudinary devuelve una miniatura cuadrada en WebP, sin programar nada. Tercero, entrega cada imagen desde un CDN con caché y tiene un plan gratuito sin tarjeta. Firebase Storage o Amazon S3 también guardan archivos, pero solo guardan: para las miniaturas habría que sumar una función en la nube o un servidor que las genere. Además, los buckets nuevos de Firebase Storage ahora piden el plan pago Blaze. Para un proyecto universitario, Cloudinary resolvía todo con una URL.',
+    cue: 'Señalar el pilar 02 y leer la transformación de la URL en voz alta.',
+  },
+  'llamadas-api': {
+    title: 'Cómo se llama a cada API: REST, SDK y firma',
+    durationSec: 70,
+    theory: [
+      'API REST: HTTP, multipart/form-data y respuesta JSON',
+      'SDK del proveedor: caché local y sincronización',
+      'Firma HMAC/SHA-1 en el servidor intermedio',
+    ],
+    speech:
+      'Las dos APIs se llaman de forma muy distinta, y eso también es teoría. Cloudinary es REST puro: armamos un FormData con el archivo y el upload preset, y hacemos un POST con fetch a api.cloudinary.com, con el nombre de nuestra nube y la ruta image/upload. La respuesta es un JSON, y lo que nos importa es la secure_url. Firestore, en cambio, se usa con su SDK: no escribimos ninguna URL ni ningún fetch. doc genera el id en el teléfono, setDoc escribe primero en la caché local y sincroniza cuando hay red, y onSnapshot nos avisa cada cambio en tiempo real. Y la tercera pestaña es la excepción: borrar en Cloudinary exige una firma hecha con el API Secret. Por eso esa llamada la hace el Worker: arma los parámetros, los firma y recién ahí llama a image/destroy.',
+    cue: 'Abrir las tres pestañas en orden: Cloudinary, Firestore y Worker.',
+  },
+  aliados: {
+    title: 'Firebase y Cloudinary se reparten la tarea',
+    durationSec: 45,
+    theory: [
+      'Cada dato en su lugar: CDN para archivos, base documental para datos',
+      'Security Rules como contrato entre servicios',
+    ],
+    speech:
+      'Acá se ve cómo trabajan juntos. Cloudinary recibe la foto y devuelve su enlace, la secure_url: es el punto azul que viaja hacia Firebase. Firestore guarda el gasto con ese enlace, y sus reglas solo aceptan URLs de Cloudinary, así que los dos servicios quedan atados por contrato. Después, el listado pide cada miniatura por URL a Cloudinary, y Firestore avisa en tiempo real cuando aparece un gasto nuevo. Ninguno hace el trabajo del otro: los archivos van a un CDN y los datos, a una base documental.',
+    cue: 'Señalar el paquete azul que viaja de Cloudinary a Firebase con la etiqueta secure_url.',
   },
   escalar: {
-    title: 'Cómo escalaría',
-    durationSec: 60,
+    title: 'BaaS vs infraestructura propia: AWS o Cloudflare',
+    durationSec: 65,
     theory: [
       'De BaaS a infraestructura propia (AWS o Cloudflare)',
       'Base relacional gestionada y sesiones del lado del servidor',
       'Almacenamiento de objetos con enlaces firmados y colas de trabajo',
     ],
     speech:
-      'Si ExpenseTracker tuviera que escalar, cambiaríamos el BaaS por infraestructura propia, en AWS o en Cloudflare. Los datos irían a una base relacional real, como PostgreSQL gestionado: usuarios, gastos y categorías con relaciones, índices, migraciones y backups. Las sesiones dejarían de ser anónimas: login propio o con un proveedor de identidad, y una sesión guardada en el servidor y atada a una cookie segura, que se puede revocar. Las imágenes irían a un almacenamiento de objetos como S3 o R2, con enlaces firmados y un CDN adelante. Y el backend sería una API propia, con colas para el OCR y la IA, así un pico de tickets no tira la app. Es más trabajo y más costo fijo, pero el costo crece de forma predecible y los datos son nuestros.',
-    cue: 'Recorrer las 4 filas: datos, sesiones, imágenes, backend.',
+      'A la izquierda queda lo que usamos hoy; a la derecha, adónde iríamos si ExpenseTracker tuviera que escalar. Los datos pasarían a una base relacional, PostgreSQL: en AWS sería RDS; en Cloudflare, D1 o un Postgres conectado con Hyperdrive. Las sesiones dejarían de ser anónimas: login y una sesión guardada en el servidor, atada a una cookie segura que se puede revocar. Las imágenes irían a un almacenamiento de objetos: S3 con CloudFront, o R2, que no cobra la salida de datos. Y el backend sería una API propia con colas para el OCR y la IA: Lambda con SQS, o Workers con Queues. ¿Cuál de las dos? AWS ofrece el catálogo completo y control de red, organizado por regiones. Cloudflare corre todo en el borde, cerca de cada usuario, y ya lo conocemos por el Worker. Las dos son más trabajo que un BaaS, pero el costo crece de forma predecible y los datos son nuestros.',
+    cue: 'Señalar los logos de la izquierda (hoy) y los de la derecha (a escala) mientras se recorren las filas.',
   },
   vibracion: {
     title: 'Vibration API en cada acción',

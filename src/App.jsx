@@ -16,6 +16,8 @@ const INDICES = {
   flow: SLIDES.findIndex((s) => s.id === 'flujo'),
   requests: SLIDES.findIndex((s) => s.id === 'peticiones'),
   vibration: SLIDES.findIndex((s) => s.id === 'vibracion'),
+  allies: SLIDES.findIndex((s) => s.id === 'aliados'),
+  scale: SLIDES.findIndex((s) => s.id === 'escalar'),
 };
 
 export default function App() {

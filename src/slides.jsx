@@ -113,6 +113,13 @@ export const SLIDES = [
             </div>
           </div>
           <div className="versus-row">
+            <span className="versus-topic">Quién dibuja</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">react-dom → motor del navegador</div>
+              <div className="versus-cell native">Hermes + JSI → Fabric crea vistas del sistema</div>
+            </div>
+          </div>
+          <div className="versus-row">
             <span className="versus-topic">Estilos</span>
             <div className="versus-cols">
               <div className="versus-cell pwa">CSS, con cascada</div>
@@ -313,58 +320,170 @@ if (caps.focusMode?.includes('continuous'))
     body: <p className="note">↓ avanza el flujo · azul = pedido · celeste = respuesta · todo lo que llega al navegador es público</p>,
   },
   {
-    id: 'arquitectura',
+    id: 'baas',
     side: 'right',
-    kicker: 'Backend as a Service',
-    title: 'Por qué Firebase y Cloudinary',
+    kicker: 'Backend as a Service · Teoría',
+    title: 'BaaS vs backend tradicional',
+    body: (
+      <>
+        <div className="versus-head">
+          <span className="versus-pill pwa">BaaS (lo que usamos)</span>
+          <span className="versus-pill native">Backend tradicional</span>
+        </div>
+        <div className="versus-grid">
+          <div className="versus-row">
+            <span className="versus-topic">El servidor</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">No se escribe: el cliente usa un SDK o una API</div>
+              <div className="versus-cell native">Lo escribimos: rutas, validaciones y consultas</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Seguridad</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Reglas declarativas por documento</div>
+              <div className="versus-cell native">Middleware y permisos en código</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Operación</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">El proveedor escala, replica y respalda</div>
+              <div className="versus-cell native">Servidores, réplicas y monitoreo propios</div>
+            </div>
+          </div>
+          <div className="versus-row">
+            <span className="versus-topic">Costo y control</span>
+            <div className="versus-cols">
+              <div className="versus-cell pwa">Gratis al inicio, pago por operación, atado al proveedor</div>
+              <div className="versus-cell native">Costo fijo, predecible y datos propios</div>
+            </div>
+          </div>
+        </div>
+        <p className="note">
+          El BaaS cambia código por configuración. Lo que no puede hacer —<b>secretos y costos</b>— lo hace un Worker mínimo.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'por-que-cloudinary',
+    side: 'left',
+    kicker: 'Almacenamiento en la nube',
+    title: '¿Por qué Cloudinary?',
     body: (
       <>
         <div className="pillars">
           <div className="pillar">
             <span className="pillar-num">01</span>
             <div>
-              <h3>Firebase</h3>
-              <p>Base, tiempo real y modo sin conexión, sin escribir un servidor.</p>
+              <h3>Sube desde el navegador</h3>
+              <p>Un <i>upload preset</i> unsigned: sin servidor y sin exponer el API Secret.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">02</span>
             <div>
-              <h3>Cloudinary</h3>
-              <p>Imágenes en un CDN, con miniaturas pedidas por URL.</p>
+              <h3>Transforma por URL</h3>
+              <p><span className="pill-mono">c_fill,w_144,h_144,f_webp</span>: la miniatura se pide, no se programa.</p>
             </div>
           </div>
           <div className="pillar">
             <span className="pillar-num">03</span>
             <div>
-              <h3>Un Worker mínimo</h3>
-              <p>Solo lo que necesita un secreto o cuesta dinero.</p>
+              <h3>CDN y plan gratuito</h3>
+              <p>Cada imagen sale del borde con caché, sin tarjeta de crédito.</p>
             </div>
           </div>
         </div>
         <p className="note">
-          Ideal para un proyecto cerrado: gratis y sin servidores. El límite: <b>costo por lectura</b> y dependencia del proveedor.
+          Firebase Storage o S3 solo <b>guardan</b> el archivo: las miniaturas exigirían una función o un servidor propio.
         </p>
       </>
     ),
   },
   {
-    id: 'escalar',
+    id: 'llamadas-api',
     side: 'left',
+    kicker: 'Código real · Cómo se llama a cada API',
+    title: 'REST, SDK y firma',
+    codeTabs: [
+      {
+        label: 'Cloudinary · subir',
+        path: 'pwa/src/services/cloudinary.js',
+        badge: 'L45–L76',
+        code: `const form = new FormData();
+form.append('file', blob, 'receipt.webp');
+form.append('upload_preset', uploadPreset); // unsigned
+
+const response = await fetch(
+  UPLOAD_ENDPOINT + '/' + cloudName + '/image/upload',
+  { method: 'POST', body: form, signal });
+const data = await response.json();
+return data.secure_url; // https://res.cloudinary.com/...`,
+        note: 'REST puro: un POST multipart desde el navegador; responde con la URL pública.',
+      },
+      {
+        label: 'Firestore · SDK',
+        path: 'pwa/src/services/expensesStore.js',
+        badge: 'L8–L20',
+        code: `// Sin URL ni fetch: el SDK habla con Firestore y cachea offline.
+const ref = doc(collection(db, 'expenses')); // id local, sin red
+setDoc(ref, { title, amount, category, receiptUrl,
+  createdAt: serverTimestamp() });
+
+onSnapshot(query(collection(db, 'expenses'), orderBy('createdAt', 'desc')),
+  (snapshot) => onExpenses(snapshot.docs.map(toExpense)));`,
+        note: 'setDoc escribe en la caché y sincroniza solo; onSnapshot avisa cada cambio en tiempo real.',
+      },
+      {
+        label: 'Worker · borrar',
+        path: 'pwa/worker/services/cloudinary/destroy.js',
+        badge: 'L9–L18',
+        code: `const params = { invalidate: 'true', public_id: publicId, timestamp };
+for (const [key, value] of Object.entries(params)) form.append(key, value);
+form.append('api_key', env.CLOUDINARY_API_KEY);
+form.append('signature', await signParams(params, env.CLOUDINARY_API_SECRET));
+const response = await send(destroyUrl, { method: 'POST', body: form });
+return data?.result; // 'ok' o 'not found'`,
+        note: 'Borrar exige firma SHA-1 con el API Secret: solo existe como secreto del Worker.',
+      },
+    ],
+    body: null,
+  },
+  {
+    id: 'aliados',
+    side: 'right',
+    kicker: 'Dos servicios, un trabajo',
+    title: 'Firebase y Cloudinary se reparten la tarea',
+    body: (
+      <>
+        <ol>
+          <li><b>Cloudinary</b> recibe la foto y devuelve su <span className="pill-mono">secure_url</span>.</li>
+          <li><b>Firestore</b> guarda el gasto con ese enlace; sus reglas solo aceptan URLs de Cloudinary.</li>
+          <li>El listado pide la miniatura <b>por URL</b> y Firestore avisa los cambios <b>en tiempo real</b>.</li>
+        </ol>
+        <p className="note">Cada uno hace lo que mejor sabe: archivos en un CDN, datos en una base documental.</p>
+      </>
+    ),
+  },
+  {
+    id: 'escalar',
+    side: 'center',
     kicker: 'Si tuviera que crecer',
-    title: 'Cómo escalaría',
+    title: 'BaaS vs infraestructura propia',
     body: (
       <>
         <div className="versus-head">
-          <span className="versus-pill pwa">Hoy (BaaS)</span>
-          <span className="versus-pill native">A escala (AWS · Cloudflare)</span>
+          <span className="versus-pill pwa">← Hoy: Firebase + Cloudinary</span>
+          <span className="versus-pill native">A escala: AWS o Cloudflare →</span>
         </div>
         <div className="versus-grid">
           <div className="versus-row">
             <span className="versus-topic">Datos</span>
             <div className="versus-cols">
               <div className="versus-cell pwa">Firestore (documentos)</div>
-              <div className="versus-cell native">PostgreSQL gestionado: relaciones, índices, backups</div>
+              <div className="versus-cell native">PostgreSQL: RDS · o D1 / Hyperdrive</div>
             </div>
           </div>
           <div className="versus-row">
@@ -378,18 +497,18 @@ if (caps.focusMode?.includes('continuous'))
             <span className="versus-topic">Imágenes</span>
             <div className="versus-cols">
               <div className="versus-cell pwa">Cloudinary</div>
-              <div className="versus-cell native">S3 o R2 con enlaces firmados + CDN</div>
+              <div className="versus-cell native">S3 + CloudFront · o R2 con enlaces firmados</div>
             </div>
           </div>
           <div className="versus-row">
             <span className="versus-topic">Backend</span>
             <div className="versus-cols">
               <div className="versus-cell pwa">2 rutas en un Worker</div>
-              <div className="versus-cell native">API propia + colas para OCR e IA</div>
+              <div className="versus-cell native">Lambda + SQS · o Workers + Queues</div>
             </div>
           </div>
         </div>
-        <p className="note">Más trabajo y costo fijo, pero el costo crece predecible y los datos son nuestros.</p>
+        <p className="note">AWS: catálogo completo en regiones. Cloudflare: todo en el borde. <b>Más trabajo, pero costo predecible y datos propios.</b></p>
       </>
     ),
   },

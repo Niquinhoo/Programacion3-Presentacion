@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREAD_POSES, threadShapeAt } from './threadShape.js';
 
-test('THREAD_POSES cubre las 14 diapositivas', () => {
-  assert.equal(THREAD_POSES.length, 14);
+test('THREAD_POSES cubre las 17 diapositivas', () => {
+  assert.equal(THREAD_POSES.length, 17);
 });
 
 function assertClosePose(actual, expected) {
@@ -31,8 +31,8 @@ test('threadShapeAt devuelve la pose exacta, interpola y recorta fuera de rango'
 });
 
 test('las diapositivas densas permanecen cerradas y tenues frente a las abiertas', () => {
-  const denseIndices = [2, 3, 6, 7, 9, 11];
-  const openIndices = [1, 4, 5, 8, 10, 12];
+  const denseIndices = [2, 3, 6, 7, 9, 12, 14];
+  const openIndices = [1, 4, 5, 8, 10, 11, 13, 15];
 
   for (const i of denseIndices) {
     const pose = threadShapeAt(i);
@@ -50,14 +50,14 @@ test('las diapositivas densas permanecen cerradas y tenues frente a las abiertas
 
 test('la orientación acompaña el lado libre del layout en cada diapositiva', () => {
   // Texto a la derecha → teléfono y haz abierto hacia la izquierda (angle < 0, pinch > 0.5).
-  for (const i of [1, 2, 4, 10]) {
+  for (const i of [1, 2, 4, 10, 13]) {
     const pose = threadShapeAt(i);
     assert.ok(pose.angle < 0, `diapositiva ${i} angle=${pose.angle}`);
     assert.ok(pose.pinch > 0.5, `diapositiva ${i} pinch=${pose.pinch}`);
   }
 
   // Texto a la izquierda → teléfono y haz abierto hacia la derecha (angle > 0, pinch < 0.5).
-  for (const i of [5, 8, 11, 12]) {
+  for (const i of [5, 8, 11, 15]) {
     const pose = threadShapeAt(i);
     assert.ok(pose.angle > 0, `diapositiva ${i} angle=${pose.angle}`);
     assert.ok(pose.pinch < 0.5, `diapositiva ${i} pinch=${pose.pinch}`);

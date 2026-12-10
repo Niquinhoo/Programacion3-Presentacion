@@ -6,6 +6,7 @@ import Phone from './Phone.jsx';
 import TwinNativePhone from './TwinNativePhone.jsx';
 import NeuralNet from './NeuralNet.jsx';
 import RequestFlows from './RequestFlows.jsx';
+import CloudLogos from './CloudLogos.jsx';
 
 // Un solo canvas fijo detrás de todas las diapositivas: los objetos 3D viajan entre ellas.
 // eventSource en #root: el canvas no recibe clics (pointer-events: none) pero igual sabe dónde está el puntero.
@@ -31,6 +32,7 @@ export default function Stage({ progress, step, stepView, indices, vibrationTrig
       <Suspense fallback={null}>
         <SupermarketPov progress={progress} index={indices.camera} />
         <TwinNativePhone progress={progress} index={indices.reactRn} />
+        <CloudLogos progress={progress} allies={indices.allies} scale={indices.scale} />
       </Suspense>
       <Phone progress={progress} indices={indices} step={step} vibrationTrigger={vibrationTrigger} />
       <NeuralNet progress={progress} index={indices.neural} />
