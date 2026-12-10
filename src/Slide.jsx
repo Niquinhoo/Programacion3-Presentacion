@@ -121,7 +121,7 @@ export default function Slide({ slide, index, step, onStep, onVibrate }) {
   return (
     <section ref={ref} className={`slide side-${slide.side}`} aria-label={slide.title} data-index={index}>
       <div className="copy">
-        <span className="kicker reveal">{slide.kicker}</span>
+        {slide.kicker && <span className="kicker reveal">{slide.kicker}</span>}
         <h1 className="reveal">{slide.title}</h1>
         {slide.steps?.length > 0 && activeStep && (
           <>

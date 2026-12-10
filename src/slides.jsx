@@ -6,7 +6,7 @@ export const SLIDES = [
   {
     id: 'portada',
     side: 'left',
-    kicker: 'Programación III · UNViMe · El desafío',
+    kicker: 'Programación III · UNViMe',
     title: 'ExpenseTracker',
     body: (
       <>
@@ -25,7 +25,6 @@ export const SLIDES = [
   {
     id: 'evolucion',
     side: 'right',
-    kicker: 'Sprints · Curva de aprendizaje',
     title: 'Una capa nueva por sprint',
     body: (
       <>
@@ -56,7 +55,6 @@ export const SLIDES = [
   {
     id: 'herramientas',
     side: 'right',
-    kicker: 'Las herramientas',
     title: 'Expo y Vite no son lo mismo',
     body: (
       <>
@@ -96,7 +94,6 @@ export const SLIDES = [
   {
     id: 'react-vs-rn',
     side: 'center',
-    kicker: 'Mismo modelo, distinto destino',
     title: 'React vs React Native',
     body: (
       <>
@@ -150,7 +147,6 @@ export const SLIDES = [
   {
     id: 'por-que-pwa',
     side: 'right',
-    kicker: 'La Web como Plataforma Abierta',
     title: 'Una web que se comporta como app',
     body: (
       <>
@@ -186,7 +182,6 @@ export const SLIDES = [
   {
     id: 'cuando-expo',
     side: 'left',
-    kicker: 'Si fuera un producto',
     title: '¿Cuándo conviene Expo?',
     body: (
       <>
@@ -222,7 +217,6 @@ export const SLIDES = [
   {
     id: 'camara-permisos',
     side: 'left',
-    kicker: 'Código real · Cámara y Captura',
     title: 'Cámara guiada y permisos',
     codeTabs: [
       {
@@ -273,7 +267,6 @@ if (caps.focusMode?.includes('continuous'))
   {
     id: 'red-neuronal',
     side: 'left',
-    kicker: 'Cómo lee el ticket',
     title: 'Primero el teléfono, después la nube',
     body: (
       <>
@@ -293,7 +286,6 @@ if (caps.focusMode?.includes('continuous'))
   {
     id: 'flujo',
     side: 'left',
-    kicker: 'Paso a paso · App real',
     title: 'Escanear un comprobante',
     // Cada paso tiene su clip en public/clips/escaner-0N.mp4 (hyperframes/compositions/paso-N.html).
     steps: [
@@ -308,7 +300,6 @@ if (caps.focusMode?.includes('continuous'))
   {
     id: 'peticiones',
     side: 'left',
-    kicker: 'Recorrido técnico · Red',
     title: 'Cómo viajan las peticiones',
     // Cada paso elige un flujo de src/scene/requestFlows.js; el diagrama isométrico 3D lo anima salto por salto.
     steps: [
@@ -322,7 +313,6 @@ if (caps.focusMode?.includes('continuous'))
   {
     id: 'baas',
     side: 'right',
-    kicker: 'Backend as a Service · Teoría',
     title: 'BaaS vs backend tradicional',
     body: (
       <>
@@ -369,7 +359,6 @@ if (caps.focusMode?.includes('continuous'))
   {
     id: 'por-que-cloudinary',
     side: 'left',
-    kicker: 'Almacenamiento en la nube',
     title: '¿Por qué Cloudinary?',
     body: (
       <>
@@ -405,7 +394,6 @@ if (caps.focusMode?.includes('continuous'))
   {
     id: 'llamadas-api',
     side: 'left',
-    kicker: 'Código real · Cómo se llama a cada API',
     title: 'REST, SDK y firma',
     codeTabs: [
       {
@@ -454,7 +442,6 @@ return data?.result; // 'ok' o 'not found'`,
   {
     id: 'aliados',
     side: 'right',
-    kicker: 'Dos servicios, un trabajo',
     title: 'Firebase y Cloudinary se reparten la tarea',
     body: (
       <>
@@ -470,7 +457,6 @@ return data?.result; // 'ok' o 'not found'`,
   {
     id: 'escalar',
     side: 'center',
-    kicker: 'Si tuviera que crecer',
     title: 'BaaS vs infraestructura propia',
     body: (
       <>
@@ -515,7 +501,6 @@ return data?.result; // 'ok' o 'not found'`,
   {
     id: 'vibracion',
     side: 'left',
-    kicker: 'Sensor · Mejora Progresiva',
     title: 'Vibration API en cada acción',
     vibrationPatterns: VIBRATION_LIST,
     body: (
@@ -527,7 +512,6 @@ return data?.result; // 'ok' o 'not found'`,
   {
     id: 'cierre',
     side: 'left',
-    kicker: 'Conclusión · Demo en vivo',
     title: '¿Preguntas?',
     body: (
       <>
